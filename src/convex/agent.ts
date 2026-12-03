@@ -1,4 +1,5 @@
 "use node";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 /**
  * BharatVoice AI — the agent pipeline.
@@ -29,7 +30,6 @@ import {
   createLLMProvider,
   parseLlmJson,
   type LLMMessage,
-  type LLMProvider,
 } from "./ai/llm";
 import { heuristicScore } from "./ai/scoring";
 import { friendlyErrorMessage } from "./ai/errors";
@@ -48,7 +48,7 @@ function isMockMode(): boolean {
 }
 
 function logEvent(event: Record<string, unknown>) {
-  console.log(JSON.stringify({ service: "bharatvoice-agent", ts: Date.now(), ...event }));
+  console.log(JSON.stringify({ service: "bharatvoice-agent", ts: Date.now(), event: event.event, requestId: event.requestId, errorType: event.errorType, totalLatencyMs: event.totalLatencyMs }));
 }
 
 interface ToolCallRecord {
@@ -142,10 +142,11 @@ export const runAgent = action({
   handler: async (ctx, args): Promise<AgentResponse> => {
     const requestId = crypto.randomUUID();
     const totalStartedAt = Date.now();
-    const identity = await ctx.auth.getUserIdentity();
-    const userId = (identity?.subject ?? null) as Id<"users"> | null;
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Authentication required");
 
     const text = args.text.trim();
+    if (!text || text.length > 4000) throw new Error("Enter 1 to 4000 characters");
     const source = args.source ?? "text";
     const languageCode = args.languageCode || null;
 
@@ -155,7 +156,6 @@ export const runAgent = action({
       userId,
       source,
       languageCode,
-      textPreview: text.slice(0, 80),
     });
 
     try {
@@ -206,7 +206,7 @@ export const runAgent = action({
           role: "user",
           content: [
             `User's message: "${text}"`,
-            `Detected language: ${languageCode ?? "unknown"}`,
+            `Configured language: ${languageCode ?? "unknown"}`,
           ].join("\n"),
         },
       ];
@@ -249,7 +249,7 @@ export const runAgent = action({
           requestId,
           inputType: source,
           transcript: text,
-          detectedLanguage: languageCode ?? undefined,
+          configuredLanguage: languageCode ?? undefined,
           languageProbability: args.languageProbability ?? undefined,
           intent: undefined,
           toolCalls: [],
@@ -277,7 +277,7 @@ export const runAgent = action({
           conversationId,
           status: "error",
           transcript: text,
-          detectedLanguage: languageCode ?? null,
+          detectedLanguage: null,
           languageProbability: args.languageProbability ?? null,
           intent: null,
           toolCalls: [],
@@ -301,11 +301,15 @@ export const runAgent = action({
       // ---- 3. normalize + gate tool calls ----------------------------------
       const rawCalls = (plan.toolCalls ?? []).slice(0, MAX_TOOL_CALLS);
       const toolCalls: ToolCallRecord[] = [];
+      let missingRoute = false;
       for (const raw of rawCalls) {
         const name = typeof raw.name === "string" ? raw.name : "";
         const tool = getTool(name);
         if (!tool) continue;
         const args = sanitizeArgs(raw.args);
+        if(name==="bookCab" && (typeof args.from!=="string" || typeof args.to!=="string" ||
+            !args.from.trim() || !args.to.trim() || args.from===args.to ||
+            !["today","tomorrow"].includes(String(args.when)))) {missingRoute=true;continue;}
         toolCalls.push({
           name: tool.name,
           args,
@@ -380,7 +384,9 @@ export const runAgent = action({
       });
       llmLatencyMs += answerResult.latencyMs;
 
-      const responseText = (answerResult.content || "").trim();
+      const responseText = missingRoute ? "Which pickup, destination and day should I use for the cab simulation?" : hasPendingApprovals ? "Cab simulation awaiting your approval. No real booking has been made." :
+        toolCalls.some(t => t.name === "getWeather" && t.result && "error" in t.result) ? "Weather unavailable." :
+        (answerResult.content || "").trim();
       const responseLanguage = languageCode ?? null;
 
       // ---- 5. speak (browser TTS) ------------------------------------------
@@ -443,12 +449,13 @@ export const runAgent = action({
       });
 
       const runId = await ctx.runMutation(internal.agentDb.recordAgentRun, {
+        approvalIds,
         userId: userId ?? undefined,
         conversationId: conversationId ?? undefined,
         requestId,
         inputType: source,
         transcript: text,
-        detectedLanguage: languageCode ?? undefined,
+        configuredLanguage: languageCode ?? undefined,
         languageProbability: args.languageProbability ?? undefined,
         intent: plan.intent,
         toolCalls: toolCalls.map((t) => ({
@@ -498,7 +505,7 @@ export const runAgent = action({
         conversationId,
         status: runStatus,
         transcript: text,
-        detectedLanguage: languageCode ?? null,
+        detectedLanguage: null,
         languageProbability: args.languageProbability ?? null,
         intent: plan.intent ?? null,
         toolCalls: toolCalls.map((t) => ({
@@ -557,7 +564,7 @@ export const runAgent = action({
         conversationId: (args.conversationId ?? "") as Id<"conversations">,
         status: "error",
         transcript: text,
-        detectedLanguage: languageCode ?? null,
+        detectedLanguage: null,
         languageProbability: args.languageProbability ?? null,
         intent: null,
         toolCalls: [],
@@ -590,8 +597,8 @@ export const resumeApproval = action({
     approvalIds: v.array(v.id("approvals")),
   },
   handler: async (ctx, args): Promise<ResumeApprovalResponse> => {
-    const identity = await ctx.auth.getUserIdentity();
-    const userId = (identity?.subject ?? null) as Id<"users"> | null;
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Authentication required");
     const runId = args.runId;
     const totalStartedAt = Date.now();
 
@@ -601,7 +608,8 @@ export const resumeApproval = action({
       });
       if (!run || run.userId !== userId) throw new Error("Run not found");
 
-      const approvals = await ctx.runQuery(internal.agentDb.getApprovalsByIds, {
+      const approvals = await ctx.runMutation(internal.agentDb.claimApprovals, {
+        runId, userId,
         ids: args.approvalIds,
       });
       if (approvals.length === 0) throw new Error("No approvals found");
@@ -654,7 +662,7 @@ export const resumeApproval = action({
       const responderMessages: LLMMessage[] = [
         {
           role: "system",
-          content: responderSystemPrompt(run.detectedLanguage ?? null, toolResultsJson),
+          content: responderSystemPrompt(run.configuredLanguage ?? run.detectedLanguage ?? null, toolResultsJson),
         },
         { role: "user", content: run.transcript },
       ];
@@ -663,7 +671,7 @@ export const resumeApproval = action({
         temperature: 0.5,
         maxTokens: 500,
       });
-      const responseText = (answerResult.content || "").trim();
+      const responseText = executed.some(t => t.status === "executed" && t.result && "simulated" in t.result) ? "Cab simulation completed. No real cab was booked." : "No cab simulation completed.";
       const llmLatencyMs = answerResult.latencyMs;
 
       const audioUrl = null;
@@ -680,7 +688,7 @@ export const resumeApproval = action({
           : selfEvaluate({
               responseText,
               toolCalls: executed,
-              languageCode: run.detectedLanguage ?? null,
+              languageCode: run.configuredLanguage ?? run.detectedLanguage ?? null,
               totalLatencyMs,
             });
 
@@ -690,7 +698,7 @@ export const resumeApproval = action({
         patch: {
           status: runStatus,
           responseText,
-          responseLanguage: run.detectedLanguage,
+          responseLanguage: run.configuredLanguage ?? run.detectedLanguage,
           toolCalls: finalToolCalls,
           llmLatencyMs,
           toolLatencyMs,
@@ -749,7 +757,7 @@ export const resumeApproval = action({
         requestId: run.requestId,
         status: runStatus,
         responseText,
-        responseLanguage: run.detectedLanguage ?? null,
+        responseLanguage: run.configuredLanguage ?? run.detectedLanguage ?? null,
         audioUrl,
         ttsProvider: ttsProviderName,
         toolCalls: executed.map((t) => ({

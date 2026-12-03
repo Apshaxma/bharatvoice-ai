@@ -1,0 +1,443 @@
+{
+  "tiny-auto": {
+    "en": {
+      "n": 1,
+      "words": 33,
+      "chars": 154,
+      "SID": [
+        5,
+        1,
+        1
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 21.21,
+      "cer": 8.44,
+      "preprocess_s": [
+        1.379,
+        1.379
+      ],
+      "inference_s": [
+        11.434,
+        11.434
+      ],
+      "rtf": [
+        0.998,
+        0.998
+      ],
+      "load_s": 1.03,
+      "raw_wer": 24.24
+    },
+    "hi": {
+      "n": 1,
+      "words": 24,
+      "chars": 93,
+      "SID": [
+        22,
+        0,
+        2
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 100.0,
+      "cer": 107.53,
+      "preprocess_s": [
+        0.495,
+        0.495
+      ],
+      "inference_s": [
+        12.778,
+        12.778
+      ],
+      "rtf": [
+        1.401,
+        1.401
+      ],
+      "load_s": 1.03,
+      "raw_wer": 100.0
+    },
+    "mr": {
+      "n": 1,
+      "words": 15,
+      "chars": 75,
+      "SID": [
+        15,
+        95,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 733.33,
+      "cer": 194.67,
+      "preprocess_s": [
+        0.315,
+        0.315
+      ],
+      "inference_s": [
+        15.016,
+        15.016
+      ],
+      "rtf": [
+        1.84,
+        1.84
+      ],
+      "load_s": 1.03,
+      "raw_wer": 100.0
+    },
+    "ta": {
+      "n": 1,
+      "words": 13,
+      "chars": 104,
+      "SID": [
+        13,
+        9,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 169.23,
+      "cer": 99.04,
+      "preprocess_s": [
+        0.689,
+        0.689
+      ],
+      "inference_s": [
+        11.5,
+        11.5
+      ],
+      "rtf": [
+        1.474,
+        1.474
+      ],
+      "load_s": 1.03,
+      "raw_wer": 169.23
+    },
+    "all": {
+      "n": 4,
+      "words": 85,
+      "chars": 426,
+      "SID": [
+        55,
+        105,
+        3
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 2,
+      "wer": 191.76,
+      "cer": 84.98,
+      "preprocess_s": [
+        0.592,
+        1.379
+      ],
+      "inference_s": [
+        12.139,
+        15.016
+      ],
+      "rtf": [
+        1.438,
+        1.84
+      ],
+      "load_s": 1.03,
+      "raw_wer": 81.18
+    }
+  },
+  "base-auto": {
+    "en": {
+      "n": 1,
+      "words": 33,
+      "chars": 154,
+      "SID": [
+        4,
+        2,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 18.18,
+      "cer": 7.14,
+      "preprocess_s": [
+        0.612,
+        0.612
+      ],
+      "inference_s": [
+        20.39,
+        20.39
+      ],
+      "rtf": [
+        1.779,
+        1.779
+      ],
+      "load_s": 2.875,
+      "raw_wer": 24.24
+    },
+    "hi": {
+      "n": 1,
+      "words": 24,
+      "chars": 93,
+      "SID": [
+        24,
+        2,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 108.33,
+      "cer": 100.0,
+      "preprocess_s": [
+        0.404,
+        0.404
+      ],
+      "inference_s": [
+        23.656,
+        23.656
+      ],
+      "rtf": [
+        2.594,
+        2.594
+      ],
+      "load_s": 2.875,
+      "raw_wer": 108.33
+    },
+    "mr": {
+      "n": 1,
+      "words": 15,
+      "chars": 75,
+      "SID": [
+        15,
+        0,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 100.0,
+      "cer": 109.33,
+      "preprocess_s": [
+        0.509,
+        0.509
+      ],
+      "inference_s": [
+        25.316,
+        25.316
+      ],
+      "rtf": [
+        3.102,
+        3.102
+      ],
+      "load_s": 2.875,
+      "raw_wer": 100.0
+    },
+    "ta": {
+      "n": 1,
+      "words": 13,
+      "chars": 104,
+      "SID": [
+        9,
+        2,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 84.62,
+      "cer": 38.46,
+      "preprocess_s": [
+        1.13,
+        1.13
+      ],
+      "inference_s": [
+        24.489,
+        24.489
+      ],
+      "rtf": [
+        3.14,
+        3.14
+      ],
+      "load_s": 2.875,
+      "raw_wer": 84.62
+    },
+    "all": {
+      "n": 4,
+      "words": 85,
+      "chars": 426,
+      "SID": [
+        52,
+        6,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 3,
+      "wer": 68.24,
+      "cer": 53.05,
+      "preprocess_s": [
+        0.561,
+        1.13
+      ],
+      "inference_s": [
+        24.073,
+        25.316
+      ],
+      "rtf": [
+        2.848,
+        3.14
+      ],
+      "load_s": 2.875,
+      "raw_wer": 70.59
+    }
+  },
+  "tiny-forced": {
+    "en": {
+      "n": 1,
+      "words": 33,
+      "chars": 154,
+      "SID": [
+        5,
+        1,
+        1
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 21.21,
+      "cer": 8.44,
+      "preprocess_s": [
+        0.322,
+        0.322
+      ],
+      "inference_s": [
+        5.885,
+        5.885
+      ],
+      "rtf": [
+        0.514,
+        0.514
+      ],
+      "load_s": 1.148,
+      "raw_wer": 24.24
+    },
+    "hi": {
+      "n": 1,
+      "words": 24,
+      "chars": 93,
+      "SID": [
+        22,
+        0,
+        2
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 100.0,
+      "cer": 107.53,
+      "preprocess_s": [
+        0.359,
+        0.359
+      ],
+      "inference_s": [
+        5.57,
+        5.57
+      ],
+      "rtf": [
+        0.611,
+        0.611
+      ],
+      "load_s": 1.148,
+      "raw_wer": 100.0
+    },
+    "mr": {
+      "n": 1,
+      "words": 15,
+      "chars": 75,
+      "SID": [
+        15,
+        0,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 100.0,
+      "cer": 102.67,
+      "preprocess_s": [
+        0.165,
+        0.165
+      ],
+      "inference_s": [
+        2.806,
+        2.806
+      ],
+      "rtf": [
+        0.344,
+        0.344
+      ],
+      "load_s": 1.148,
+      "raw_wer": 100.0
+    },
+    "ta": {
+      "n": 1,
+      "words": 13,
+      "chars": 104,
+      "SID": [
+        10,
+        3,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 100.0,
+      "cer": 49.04,
+      "preprocess_s": [
+        0.229,
+        0.229
+      ],
+      "inference_s": [
+        5.927,
+        5.927
+      ],
+      "rtf": [
+        0.76,
+        0.76
+      ],
+      "load_s": 1.148,
+      "raw_wer": 100.0
+    },
+    "all": {
+      "n": 4,
+      "words": 85,
+      "chars": 426,
+      "SID": [
+        52,
+        4,
+        3
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 69.41,
+      "cer": 56.57,
+      "preprocess_s": [
+        0.276,
+        0.359
+      ],
+      "inference_s": [
+        5.727,
+        5.927
+      ],
+      "rtf": [
+        0.562,
+        0.76
+      ],
+      "load_s": 1.148,
+      "raw_wer": 70.59
+    }
+  }
+}

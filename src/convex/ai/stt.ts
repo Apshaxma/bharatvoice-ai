@@ -185,6 +185,7 @@ export interface STTProviderConfig {
  * vendor or key. A real HTTP provider can be added here later.
  */
 export function createSTTProvider(_config?: STTProviderConfig): SpeechToTextProvider {
+  if (!_config?.mockMode) throw new Error("Select local or browser recognition for real recordings");
   return new MockSTTProvider();
 }
 

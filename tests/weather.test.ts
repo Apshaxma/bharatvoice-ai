@@ -7,7 +7,7 @@ import { describe, expect, test } from "bun:test";
 import {
   describeWeatherCode,
   getWeather,
-  type WeatherData,
+
 } from "../src/convex/tools/weather";
 
 describe("describeWeatherCode", () => {
@@ -24,31 +24,15 @@ describe("describeWeatherCode", () => {
   });
 });
 
-describe("getWeather", () => {
-  test("unknown cities resolve to the deterministic mock fallback", async () => {
-    const w = await getWeather("zzz-not-a-real-city-12345", "today");
-    expect(w.source).toBe("mock");
-    expect(typeof w.city).toBe("string");
-    expect(w.date).toBe("today");
-    expect(Number.isFinite(w.temperatureMax)).toBe(true);
-    expect(Number.isFinite(w.temperatureMin)).toBe(true);
-    expect(w.precipitationProbability).toBeGreaterThanOrEqual(0);
-    expect(w.precipitationProbability).toBeLessThanOrEqual(100);
-    expect(Number.isFinite(w.windSpeedMaxKmh)).toBe(true);
-    expect(Number.isInteger(w.weatherCode)).toBe(true);
-    expect(w.description.length).toBeGreaterThan(0);
-  });
+test("missing city and unsupported dates fail before network access", async () => {
+  await expect(getWeather("")).rejects.toThrow();
+  await expect(getWeather("Mumbai","yesterday")).rejects.toThrow();
+});
 
-  test("tomorrow variant keeps the requested date", async () => {
-    const w = await getWeather("zzz-not-a-real-city-12345", "tomorrow");
-    expect(w.date).toBe("tomorrow");
-    expect(Number.isInteger(w.weatherCode)).toBe(true);
-  });
-
-  test("mock fallback is deterministic per city/date", async () => {
-    const a: WeatherData = await getWeather("zzz-city-alpha-1", "today");
-    const b: WeatherData = await getWeather("zzz-city-alpha-1", "today");
-    expect(a.temperatureMax).toBe(b.temperatureMax);
-    expect(a.precipitationProbability).toBe(b.precipitationProbability);
-  });
+test("live geocoding failures produce an unavailable error", async()=>{
+  const original=globalThis.fetch;
+  try {
+    globalThis.fetch=async()=>new Response(null,{status:503});
+    await expect(getWeather("Mumbai")).rejects.toThrow("Weather unavailable");
+  }finally{globalThis.fetch=original;}
 });

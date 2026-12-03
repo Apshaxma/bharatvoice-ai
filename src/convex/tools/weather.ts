@@ -1,8 +1,7 @@
 /**
  * Weather tool for BharatVoice AI.
  *
- * Uses Open-Meteo (free, no API key) for geocoding + forecasts, with a
- * deterministic mock fallback so the agent pipeline runs offline and in tests.
+ * Uses Open-Meteo (free, no API key) for geocoding + forecasts, and raises an unavailable error on upstream failure.
  *
  * Pure module — no Convex imports — so it can be unit-tested directly.
  */
@@ -42,58 +41,37 @@ interface GeoResult {
   latitude?: number;
   longitude?: number;
   name?: string;
+  country_code?: string;
 }
 
 async function geocodeCity(city: string): Promise<GeoResult | null> {
   const url = new URL(GEOCODING_URL);
   url.searchParams.set("name", city);
-  url.searchParams.set("count", "1");
+  url.searchParams.set("count", "10");
+  url.searchParams.set("countryCode","IN");
   url.searchParams.set("language", "en");
   url.searchParams.set("format", "json");
 
   const response = await fetch(url, { signal: AbortSignal.timeout(8_000) });
   if (!response.ok) return null;
   const body = (await response.json()) as { results?: GeoResult[] };
-  return body.results?.[0] ?? null;
+  const matches=(body.results ?? []).filter(x=>x.country_code==="IN" && x.name?.toLowerCase()===city.toLowerCase());
+  return matches.length===1?matches[0]:null;
 }
 
 function forecastDate(date: string): string {
   const d = new Date();
-  if (date === "tomorrow") d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
+  const indiaDate = new Date(d.getTime() + (330 + (date === "tomorrow" ? 1440 : 0))*60_000);
+  return indiaDate.toISOString().slice(0,10);
 }
 
-function buildMockWeather(city: string, date: string): WeatherData {
-  // Deterministic-ish per city so repeated calls feel stable, but varied.
-  const seed = city.length * 7 + (date === "tomorrow" ? 13 : 0);
-  const temperatureMax = 26 + (seed % 8);
-  const temperatureMin = 18 + (seed % 5);
-  const precipitationProbability = 10 + ((seed * 3) % 70);
-  const weatherCode = seed % 5 === 0 ? 61 : seed % 3 === 0 ? 3 : 1;
-  return {
-    city,
-    date,
-    temperatureMax,
-    temperatureMin,
-    precipitationProbability,
-    windSpeedMaxKmh: 8 + (seed % 14),
-    description: describeWeatherCode(weatherCode),
-    weatherCode,
-    source: "mock",
-  };
-}
-
-/**
- * Fetch weather for a city. Never throws — returns a mock fallback when the
- * upstream API is unreachable so the agent stays functional.
- */
 export async function getWeather(city: string, date = "today"): Promise<WeatherData> {
   const cleanCity = city.trim();
-  if (!cleanCity) return buildMockWeather("Mumbai", date);
+  if (!cleanCity || !["today","tomorrow"].includes(date)) throw new Error("City and valid date required");
 
   try {
     const geo = await geocodeCity(cleanCity);
-    if (!geo?.latitude || !geo.longitude) return buildMockWeather(cleanCity, date);
+    if (geo?.latitude == null || geo.longitude == null) throw new Error("Weather unavailable");
 
     const url = new URL(FORECAST_URL);
     url.searchParams.set("latitude", String(geo.latitude));
@@ -104,7 +82,7 @@ export async function getWeather(city: string, date = "today"): Promise<WeatherD
     url.searchParams.set("end_date", forecastDate(date));
 
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) return buildMockWeather(cleanCity, date);
+    if (!response.ok) throw new Error("Weather unavailable");
 
     const body = (await response.json()) as {
       daily?: {
@@ -116,7 +94,7 @@ export async function getWeather(city: string, date = "today"): Promise<WeatherD
       };
     };
     const daily = body.daily;
-    if (!daily) return buildMockWeather(cleanCity, date);
+    if (!daily || ![daily.weather_code, daily.temperature_2m_max, daily.temperature_2m_min, daily.precipitation_probability_max, daily.wind_speed_10m_max].every(field => Number.isFinite(field?.[0]))) throw new Error("Weather unavailable");
 
     const weatherCode = daily.weather_code?.[0] ?? 1;
     return {
@@ -131,7 +109,7 @@ export async function getWeather(city: string, date = "today"): Promise<WeatherD
       source: "open-meteo",
     };
   } catch {
-    // Network failure / timeout — degrade gracefully, never crash the agent.
-    return buildMockWeather(cleanCity, date);
+    // Present a stable error rather than exposing an upstream body.
+    throw new Error("Weather unavailable");
   }
 }

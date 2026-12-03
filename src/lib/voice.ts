@@ -32,6 +32,7 @@ export function preferredAudioMimeType(): string {
 }
 
 export interface RecordingSession {
+  stream: MediaStream;
   /** Stop recording and resolve with the captured blob + duration. */
   stop: () => Promise<{ blob: Blob; mimeType: string; durationMs: number }>;
   /** Abort without producing audio. */
@@ -52,25 +53,32 @@ export async function startRecordingSession(): Promise<RecordingSession> {
   });
 
   const mimeType = preferredAudioMimeType();
-  const recorder = new MediaRecorder(stream, {
+  let recorder: MediaRecorder;
+  try {
+    recorder = new MediaRecorder(stream, {
     ...(MediaRecorder.isTypeSupported(mimeType) ? { mimeType } : {}),
   });
 
+    recorder.start();
+  } catch (error) {
+    stream.getTracks().forEach(track => track.stop());
+    throw error;
+  }
   const chunks: Blob[] = [];
   recorder.ondataavailable = (event) => {
     if (event.data.size > 0) chunks.push(event.data);
   };
 
-  const startedAt = Date.now();
-  recorder.start();
+  const startedAt = performance.now();
 
   return {
+    stream,
     stop: () =>
       new Promise<{ blob: Blob; mimeType: string; durationMs: number }>(
         (resolve, reject) => {
           recorder.onstop = () => {
             stream.getTracks().forEach((track) => track.stop());
-            const durationMs = Date.now() - startedAt;
+            const durationMs = performance.now() - startedAt;
             const type = chunks[0]?.type || mimeType;
             resolve({
               blob: new Blob(chunks, { type }),

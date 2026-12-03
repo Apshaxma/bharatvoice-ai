@@ -82,7 +82,8 @@ const schema = defineSchema(
       requestId: v.string(),
       inputType: v.string(), // voice | text
       transcript: v.string(),
-      detectedLanguage: v.optional(v.string()),
+      configuredLanguage: v.optional(v.string()),
+    detectedLanguage: v.optional(v.string()),
       languageProbability: v.optional(v.number()),
       intent: v.optional(v.string()),
       toolCalls: v.optional(v.array(v.any())),
@@ -128,8 +129,10 @@ const schema = defineSchema(
       args: v.any(),
       summary: v.string(),
       status: v.union(v.literal("pending"), v.literal("approved"), v.literal("denied")),
+      claimedAt: v.optional(v.number()),
       decidedAt: v.optional(v.number()),
     })
+      .index("by_conversation", ["conversationId"])
       .index("by_user", ["userId"])
       .index("by_status", ["status"]),
   },

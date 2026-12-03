@@ -104,10 +104,10 @@ describe("mock STT provider", () => {
 });
 
 describe("provider factory", () => {
-  test("backend STT is always the deterministic mock (no vendor involved)", () => {
-    expect(createSTTProvider().name).toBe("mock");
+  test("mock STT requires an explicit demonstration mode", () => {
+    expect(()=>createSTTProvider()).toThrow();
     expect(createSTTProvider({ mockMode: true }).name).toBe("mock");
-    expect(createSTTProvider({ mockMode: false }).name).toBe("mock");
+    expect(()=>createSTTProvider({mockMode:false})).toThrow();
   });
 
   test("language count matches the registry", () => {

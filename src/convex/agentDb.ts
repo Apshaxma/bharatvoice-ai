@@ -79,11 +79,13 @@ export const insertMessage = internalMutation({
 
 export const recordAgentRun = internalMutation({
   args: {
+    approvalIds: v.optional(v.array(v.id("approvals"))),
     userId: v.optional(v.id("users")),
     conversationId: v.optional(v.id("conversations")),
     requestId: v.string(),
     inputType: v.string(),
     transcript: v.string(),
+    configuredLanguage: v.optional(v.string()),
     detectedLanguage: v.optional(v.string()),
     languageProbability: v.optional(v.number()),
     intent: v.optional(v.string()),
@@ -109,7 +111,10 @@ export const recordAgentRun = internalMutation({
     errorMessage: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    return await ctx.db.insert("agentRuns", args);
+    const { approvalIds, ...fields } = args;
+    const id = await ctx.db.insert("agentRuns", fields);
+    for (const approval of approvalIds ?? []) await ctx.db.patch(approval, { runId: id });
+    return id;
   },
 });
 
@@ -161,13 +166,17 @@ export const getRunById = internalQuery({
   },
 });
 
-export const getApprovalsByIds = internalQuery({
-  args: { ids: v.array(v.id("approvals")) },
+export const claimApprovals = internalMutation({
+  args: { ids: v.array(v.id("approvals")), userId: v.id("users"), runId: v.id("agentRuns") },
   handler: async (ctx, args) => {
     const out: Doc<"approvals">[] = [];
     for (const id of args.ids) {
       const a = await ctx.db.get(id);
-      if (a) out.push(a);
+      if (!a || a.userId !== args.userId || a.runId !== args.runId ||
+          a.status === "pending" || a.claimedAt || Date.now() - a._creationTime > 900_000)
+        throw new Error("Approval unavailable");
+      await ctx.db.patch(id, {claimedAt: Date.now()});
+      out.push(a);
     }
     return out;
   },
@@ -254,6 +263,10 @@ export const deleteConversation = mutation({
       .withIndex("by_conversation", (q) => q.eq("conversationId", args.conversationId))
       .collect();
     for (const m of messages) await ctx.db.delete(m._id);
+    for (const table of ["approvals","agentRuns"] as const) {
+      const records = await ctx.db.query(table).withIndex("by_conversation", q=>q.eq("conversationId",args.conversationId)).collect();
+      for (const record of records) await ctx.db.delete(record._id);
+    }
     await ctx.db.delete(args.conversationId);
     return { ok: true };
   },
@@ -481,6 +494,7 @@ export const decideApproval = mutation({
     const userId = await getAuthUserId(ctx);
     const approval = await ctx.db.get(args.approvalId);
     if (!approval || approval.userId !== userId) throw new Error("Not found");
+    if (Date.now()-approval._creationTime > 900_000) throw new Error("Approval expired");
     if (approval.status !== "pending") throw new Error("Already decided");
     await ctx.db.patch(args.approvalId, {
       status: args.decision,

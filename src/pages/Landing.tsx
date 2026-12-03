@@ -40,7 +40,7 @@ const DIALOGUES = [
     user: "Book a cab from Mumbai to Pune",
     lang: "en-IN · English",
     reply:
-      "I found an AC Sedan, ~₹1,240, ETA 4 min. Booking is a sensitive action — I'll wait for your approval.",
+      "Simulation: AC Sedan, ~₹1,240, ETA 4 min. Booking is a sensitive action — I'll wait for your approval.",
   },
 ];
 
@@ -48,12 +48,12 @@ const PIPELINE = [
   {
     icon: Mic,
     title: "Listen",
-    desc: "Real-time speech capture with noise suppression — any microphone, any accent.",
+    desc: "Capture a complete utterance from a permitted microphone.",
   },
   {
     icon: Languages,
     title: "Detect",
-    desc: "Language identification across 23 Indian languages, code-mixed Hinglish included.",
+    desc: "The local model reports a detected language when no hint is supplied.",
   },
   {
     icon: BrainCircuit,
@@ -63,7 +63,7 @@ const PIPELINE = [
   {
     icon: Wrench,
     title: "Act",
-    desc: "Tools run — live weather, bookings — gated by a human-approval policy.",
+    desc: "Check live weather or approve a simulated cab route.",
   },
   {
     icon: Sparkles,
@@ -73,7 +73,7 @@ const PIPELINE = [
   {
     icon: AudioLines,
     title: "Speak",
-    desc: "Text-to-speech in your language — right in the browser, no keys or vendors needed.",
+    desc: "Playback uses an available browser voice; processing depends on the selected voice.",
   },
 ];
 
@@ -81,7 +81,7 @@ const FEATURES = [
   {
     icon: Mic,
     title: "Multilingual speech-to-text",
-    desc: "Browser speech recognition covers 20+ Indian languages + English live, with automatic language detection — no API involved.",
+    desc: "Local speech evaluation covers English, Hindi, Marathi and Tamil. Browser recognition uses a configured locale.",
   },
   {
     icon: BrainCircuit,
@@ -91,12 +91,12 @@ const FEATURES = [
   {
     icon: CloudSun,
     title: "Live tool calling",
-    desc: "Weather fetched in real time from Open-Meteo — no API key, no vendor lock-in, mock-safe for demos.",
+    desc: "Hosted weather uses Open-Meteo and reports unavailable forecasts.",
   },
   {
     icon: ShieldCheck,
     title: "Human-in-the-loop",
-    desc: "Sensitive actions like cab bookings never execute automatically. They queue for your explicit approval.",
+    desc: "Simulated cab requests never execute automatically. They queue for your explicit approval.",
   },
   {
     icon: Microscope,
@@ -106,27 +106,27 @@ const FEATURES = [
   {
     icon: Zap,
     title: "Vendor-independent",
-    desc: "Speech runs natively in the browser and the LLM is pluggable — any OpenAI-compatible API, the gateway, or fully offline with zero keys.",
+    desc: "Use the local adapter without credentials or configure a hosted dialogue provider.",
   },
 ];
 
 const EXAMPLES = [
   {
     script: "कल मुंबई से पुणे जाना है। मौसम कैसा रहेगा?",
-    lang: "Hindi · auto-detected",
-    answer: "Mumbai · 31°C / 24°C · 15% rain",
+    lang: "Hindi · example",
+    answer: "Fixture · Mumbai · 31°C / 24°C · 15% rain",
     detail: "intent → weather_query · tool → getWeather",
   },
   {
     script: "मराठीत मला मुंबई ते पुणे कॅब बुक करायची आहे",
-    lang: "Marathi · auto-detected",
-    answer: "Cab found · awaiting your approval",
+    lang: "Marathi · example",
+    answer: "Simulated cab · awaiting your approval",
     detail: "intent → book_cab · tool → bookCab (gated)",
   },
   {
     script: "Will it rain in Chennai tomorrow?",
-    lang: "English · auto-detected",
-    answer: "Chennai · 33°C / 27°C · 55% rain",
+    lang: "English · example",
+    answer: "Fixture · Chennai · 33°C / 27°C · 55% rain",
     detail: "intent → weather_query · tool → getWeather",
   },
 ];
@@ -314,7 +314,7 @@ function Hero({ dashboardTarget }: { dashboardTarget: string }) {
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-saffron/30 bg-saffron/10 px-3 py-1.5 text-[10px] font-semibold text-saffron sm:px-3.5 sm:text-xs">
             <Sparkles className="size-3.5" />
-            Multilingual voice agent · 23 Indian languages
+            Multilingual voice workspace
           </span>
 
           <h1 className="mt-5 max-w-xl text-3xl font-bold leading-[1.1] tracking-tight sm:mt-6 sm:text-5xl lg:text-6xl">
@@ -327,7 +327,7 @@ function Hero({ dashboardTarget }: { dashboardTarget: string }) {
           <p className="mt-4 max-w-lg text-sm leading-6 text-ink-soft sm:mt-5 sm:text-base sm:leading-7">
             BharatVoice listens to Hindi, Marathi, Tamil and 20 more Indian
             languages, understands what you mean, calls real tools — weather,
-            bookings — and speaks the answer back to you. Out loud.
+            cab simulations — and speaks the answer back to you. Out loud.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
@@ -352,9 +352,9 @@ function Hero({ dashboardTarget }: { dashboardTarget: string }) {
 
           <dl className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-ink/10 pt-6 sm:mt-10">
             {[
-              ["23", "languages spoken"],
-              ["2", "live tools"],
-              ["0", "raw audio stored"],
+              ["4", "ASR test languages"],
+              ["80", "speech test clips"],
+              ["2", "decoder configurations"],
             ].map(([value, label]) => (
               <div key={label}>
                 <dt className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
@@ -386,7 +386,7 @@ function Hero({ dashboardTarget }: { dashboardTarget: string }) {
                 <div>
                   <p className="text-xs font-bold leading-none">BharatVoice</p>
                   <p className="mt-0.5 text-[10px] text-ink-soft">
-                    always listening · auto-detect
+                    example conversation
                   </p>
                 </div>
               </div>
@@ -618,7 +618,7 @@ function ExamplesSection() {
         <SectionHeading
           eyebrow="Real conversations"
           title="Code-mixed Hinglish? Marathi? Tamil? No problem."
-          sub="The same pipeline, the same tools — the answer always comes back in the caller's language."
+          sub="The same pipeline, the same tools — playback depends on the available voice."
         />
         <div className="mt-10 grid gap-3 md:grid-cols-3 md:gap-4 sm:mt-12">
           {EXAMPLES.map((example, i) => (
@@ -660,7 +660,7 @@ function TrustBand() {
     "Structured per-run logs & audit trail",
     "Self-evaluation score on every answer",
     "Sensitive actions require approval",
-    "No audio leaves the browser — text only stored",
+    "Browser recognition may use external services",
   ];
   return (
     <section id="trust" className="scroll-mt-20 border-y border-ink/10 bg-ink py-12 text-ivory sm:py-16">

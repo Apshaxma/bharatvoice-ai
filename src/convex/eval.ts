@@ -1,4 +1,5 @@
 "use node";
+import {getAuthUserId} from "@convex-dev/auth/server";
 
 /**
  * BharatVoice AI — LLM-as-judge evaluation service.
@@ -138,9 +139,10 @@ function createLlm(): LLMProvider {
 export const runJudgeEvaluation = action({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Authentication required");
-    const userId = identity.subject as Id<"users">;
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Authentication required");
+
+    if (process.env.ENABLE_HOSTED_JUDGE !== "true") throw new Error("Hosted judge disabled");
     const limit = Math.min(Math.max(args.limit ?? 10, 1), 25);
 
     const runs = await ctx.runQuery(internal.agentDb.getRunsToEvaluate, {

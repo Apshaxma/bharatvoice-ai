@@ -1,0 +1,40 @@
+weather in Mumbai	weather	Mumbai
+मौसम दिल्ली	weather	Delhi
+चेन्नई हवामान	weather	Chennai
+சென்னை வானிலை	weather	Chennai
+weather in Pune tomorrow	weather	tomorrow
+weather in Delhi > what about Mumbai	weather	Mumbai
+मुंबई मौसम > कल	weather	tomorrow
+पुणे हवामान > उद्या	weather	tomorrow
+சென்னை வானிலை > நாளை	weather	tomorrow
+weather	clarify	Which city
+मौसम	clarify	Which city
+हवामान	clarify	Which city
+வானிலை	clarify	Which city
+weather > Delhi	weather	Delhi
+weather Mumbai or Pune	clarify	Which city
+weather in Atlantis	clarify	Which city
+cab from Mumbai to Pune	approval	Mumbai to Pune
+मला मुंबई ते पुणे कॅब	approval	Mumbai to Pune
+டெல்லி சென்னை டாக்ஸி	approval	Delhi to Chennai
+दिल्ली से मुंबई कैब	approval	Delhi to Mumbai
+cab	clarify	pickup
+cab from Mumbai	clarify	destination
+cab from Pune > Chennai	approval	Pune to Chennai
+cab from Mumbai to Pune > Delhi	approval	Mumbai to Delhi
+cab from Mumbai to Pune > approve	simulate	No real cab
+cab from Pune to Delhi > reject	cancel	Cancelled
+मुंबई ते पुणे कॅब > रद्द	cancel	Cancelled
+சென்னை டெல்லி டாக்ஸி > ஆம்	simulate	No real cab
+approve	clarify	no pending
+yes	clarify	no pending
+don't book a cab	cancel	Cancelled
+कैब नहीं चाहिए	cancel	Cancelled
+कॅब नको	cancel	Cancelled
+டாக்ஸி வேண்டாம்	cancel	Cancelled
+transfer money	unsupported	offline assistant
+buy a ticket	unsupported	offline assistant
+what is photosynthesis	unsupported	offline assistant
+weather in Mumbai > Chennai weather tomorrow	weather	tomorrow
+cab to Pune > Mumbai	approval	Mumbai to Pune
+cab from Delhi to Pune > approve > approve	clarify	no pending

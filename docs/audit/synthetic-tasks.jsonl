@@ -1,0 +1,4 @@
+{"id": "task-0.wav", "reference": "weather in Mumbai tomorrow", "language": "en", "intent": "weather", "entity": "Mumbai", "sha256": "07bcd4c50a82b46d488857c495d336dbac02dd858195270849c5257955ac35e8"}
+{"id": "task-1.wav", "reference": "book a cab from Mumbai to Pune", "language": "en", "intent": "approval", "entity": "Pune", "sha256": "94fd2187146a8a2408e1111ece554d5dd5f55e049189a349dd6049a5a56fbbb9"}
+{"id": "task-2.wav", "reference": "do not book a cab", "language": "en", "intent": "cancel", "entity": "", "sha256": "5df815013c47dde3683164383e65d828938c76f75c6813fcb76ef2674aec9ef9"}
+{"id": "task-3.wav", "reference": "book a cab from Delhi", "language": "en", "intent": "clarify", "entity": "", "sha256": "950b884875d934a2d1e61ab569cc31c5d882df2228d1637598205b8fc5fb97eb"}

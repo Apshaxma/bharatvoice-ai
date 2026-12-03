@@ -1,0 +1,149 @@
+{
+  "final-results": {
+    "en": {
+      "n": 1,
+      "words": 16,
+      "chars": 72,
+      "SID": [
+        2,
+        0,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 12.5,
+      "cer": 4.17,
+      "preprocess_s": [
+        0.212,
+        0.212
+      ],
+      "inference_s": [
+        5.202,
+        5.202
+      ],
+      "rtf": [
+        0.922,
+        0.922
+      ],
+      "load_s": 1.718,
+      "raw_wer": 18.75
+    },
+    "hi": {
+      "n": 1,
+      "words": 37,
+      "chars": 137,
+      "SID": [
+        32,
+        0,
+        5
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 100.0,
+      "cer": 100.73,
+      "preprocess_s": [
+        0.385,
+        0.385
+      ],
+      "inference_s": [
+        6.55,
+        6.55
+      ],
+      "rtf": [
+        0.369,
+        0.369
+      ],
+      "load_s": 1.718,
+      "raw_wer": 100.0
+    },
+    "mr": {
+      "n": 1,
+      "words": 33,
+      "chars": 223,
+      "SID": [
+        33,
+        2,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 106.06,
+      "cer": 100.0,
+      "preprocess_s": [
+        0.272,
+        0.272
+      ],
+      "inference_s": [
+        10.774,
+        10.774
+      ],
+      "rtf": [
+        0.495,
+        0.495
+      ],
+      "load_s": 1.718,
+      "raw_wer": 106.06
+    },
+    "ta": {
+      "n": 1,
+      "words": 21,
+      "chars": 144,
+      "SID": [
+        14,
+        0,
+        7
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 100.0,
+      "cer": 100.0,
+      "preprocess_s": [
+        0.281,
+        0.281
+      ],
+      "inference_s": [
+        7.674,
+        7.674
+      ],
+      "rtf": [
+        0.688,
+        0.688
+      ],
+      "load_s": 1.718,
+      "raw_wer": 100.0
+    },
+    "all": {
+      "n": 4,
+      "words": 107,
+      "chars": 576,
+      "SID": [
+        81,
+        2,
+        12
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 3,
+      "wer": 88.79,
+      "cer": 88.19,
+      "preprocess_s": [
+        0.276,
+        0.385
+      ],
+      "inference_s": [
+        7.112,
+        10.774
+      ],
+      "rtf": [
+        0.591,
+        0.922
+      ],
+      "load_s": 1.718,
+      "raw_wer": 89.42
+    }
+  }
+}

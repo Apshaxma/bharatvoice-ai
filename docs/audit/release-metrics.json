@@ -1,0 +1,438 @@
+{
+  "previously_inspected_four": {
+    "en": {
+      "n": 1,
+      "words": 16,
+      "chars": 72,
+      "SID": [
+        2,
+        0,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 12.5,
+      "cer": 4.17,
+      "preprocess_s": [
+        0.212,
+        0.212
+      ],
+      "inference_s": [
+        5.202,
+        5.202
+      ],
+      "rtf": [
+        0.922,
+        0.922
+      ],
+      "load_s": 1.718,
+      "raw_wer": 18.75
+    },
+    "hi": {
+      "n": 1,
+      "words": 37,
+      "chars": 137,
+      "SID": [
+        32,
+        0,
+        5
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 100.0,
+      "cer": 100.73,
+      "preprocess_s": [
+        0.385,
+        0.385
+      ],
+      "inference_s": [
+        6.55,
+        6.55
+      ],
+      "rtf": [
+        0.369,
+        0.369
+      ],
+      "load_s": 1.718,
+      "raw_wer": 100.0
+    },
+    "mr": {
+      "n": 1,
+      "words": 33,
+      "chars": 223,
+      "SID": [
+        33,
+        2,
+        0
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 1,
+      "wer": 106.06,
+      "cer": 100.0,
+      "preprocess_s": [
+        0.272,
+        0.272
+      ],
+      "inference_s": [
+        10.774,
+        10.774
+      ],
+      "rtf": [
+        0.495,
+        0.495
+      ],
+      "load_s": 1.718,
+      "raw_wer": 106.06
+    },
+    "ta": {
+      "n": 1,
+      "words": 21,
+      "chars": 144,
+      "SID": [
+        14,
+        0,
+        7
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 0,
+      "wer": 100.0,
+      "cer": 100.0,
+      "preprocess_s": [
+        0.281,
+        0.281
+      ],
+      "inference_s": [
+        7.674,
+        7.674
+      ],
+      "rtf": [
+        0.688,
+        0.688
+      ],
+      "load_s": 1.718,
+      "raw_wer": 100.0
+    },
+    "all": {
+      "n": 4,
+      "words": 107,
+      "chars": 576,
+      "SID": [
+        81,
+        2,
+        12
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 3,
+      "wer": 88.79,
+      "cer": 88.19,
+      "preprocess_s": [
+        0.276,
+        0.385
+      ],
+      "inference_s": [
+        7.112,
+        10.774
+      ],
+      "rtf": [
+        0.591,
+        0.922
+      ],
+      "load_s": 1.718,
+      "raw_wer": 89.42
+    }
+  },
+  "previously_uninspected_28": {
+    "en": {
+      "n": 7,
+      "words": 174,
+      "chars": 826,
+      "SID": [
+        15,
+        11,
+        4
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 7,
+      "wer": 17.24,
+      "cer": 8.6,
+      "preprocess_s": [
+        0.243,
+        1.423
+      ],
+      "inference_s": [
+        8.285,
+        12.759
+      ],
+      "rtf": [
+        0.826,
+        1.435
+      ],
+      "load_s": 0.712,
+      "raw_wer": 21.51
+    },
+    "hi": {
+      "n": 7,
+      "words": 167,
+      "chars": 644,
+      "SID": [
+        143,
+        16,
+        24
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 6,
+      "wer": 109.58,
+      "cer": 115.84,
+      "preprocess_s": [
+        0.31,
+        0.818
+      ],
+      "inference_s": [
+        7.918,
+        13.993
+      ],
+      "rtf": [
+        0.667,
+        1.808
+      ],
+      "load_s": 0.712,
+      "raw_wer": 110.24
+    },
+    "mr": {
+      "n": 7,
+      "words": 162,
+      "chars": 1000,
+      "SID": [
+        142,
+        396,
+        20
+      ],
+      "rejected": 0,
+      "empty": 1,
+      "lid": 5,
+      "wer": 344.44,
+      "cer": 197.9,
+      "preprocess_s": [
+        0.259,
+        0.87
+      ],
+      "inference_s": [
+        13.311,
+        17.397
+      ],
+      "rtf": [
+        0.84,
+        1.495
+      ],
+      "load_s": 0.712,
+      "raw_wer": 233.54
+    },
+    "ta": {
+      "n": 7,
+      "words": 128,
+      "chars": 1033,
+      "SID": [
+        122,
+        155,
+        1
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 4,
+      "wer": 217.19,
+      "cer": 109.1,
+      "preprocess_s": [
+        0.299,
+        0.843
+      ],
+      "inference_s": [
+        11.37,
+        18.283
+      ],
+      "rtf": [
+        0.928,
+        1.857
+      ],
+      "load_s": 0.712,
+      "raw_wer": 137.5
+    },
+    "all": {
+      "n": 28,
+      "words": 631,
+      "chars": 3503,
+      "SID": [
+        422,
+        578,
+        49
+      ],
+      "rejected": 0,
+      "empty": 1,
+      "lid": 22,
+      "wer": 166.24,
+      "cer": 111.99,
+      "preprocess_s": [
+        0.279,
+        0.87
+      ],
+      "inference_s": [
+        10.737,
+        17.823
+      ],
+      "rtf": [
+        0.833,
+        1.808
+      ],
+      "load_s": 0.712,
+      "raw_wer": 123.65
+    }
+  },
+  "combined_32": {
+    "en": {
+      "n": 8,
+      "words": 190,
+      "chars": 898,
+      "SID": [
+        17,
+        11,
+        4
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 8,
+      "wer": 16.84,
+      "cer": 8.24,
+      "preprocess_s": [
+        0.234,
+        1.423
+      ],
+      "inference_s": [
+        8.244,
+        12.759
+      ],
+      "rtf": [
+        0.874,
+        1.435
+      ],
+      "raw_wer": 21.28
+    },
+    "hi": {
+      "n": 8,
+      "words": 204,
+      "chars": 781,
+      "SID": [
+        175,
+        16,
+        29
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 7,
+      "wer": 107.84,
+      "cer": 113.19,
+      "preprocess_s": [
+        0.348,
+        0.818
+      ],
+      "inference_s": [
+        7.591,
+        13.993
+      ],
+      "rtf": [
+        0.643,
+        1.808
+      ],
+      "raw_wer": 108.42
+    },
+    "mr": {
+      "n": 8,
+      "words": 195,
+      "chars": 1223,
+      "SID": [
+        175,
+        398,
+        20
+      ],
+      "rejected": 0,
+      "empty": 1,
+      "lid": 6,
+      "wer": 304.1,
+      "cer": 180.05,
+      "preprocess_s": [
+        0.265,
+        0.87
+      ],
+      "inference_s": [
+        12.84,
+        17.397
+      ],
+      "rtf": [
+        0.811,
+        1.495
+      ],
+      "raw_wer": 212.18
+    },
+    "ta": {
+      "n": 8,
+      "words": 149,
+      "chars": 1177,
+      "SID": [
+        136,
+        155,
+        8
+      ],
+      "rejected": 0,
+      "empty": 0,
+      "lid": 4,
+      "wer": 200.67,
+      "cer": 107.99,
+      "preprocess_s": [
+        0.29,
+        0.843
+      ],
+      "inference_s": [
+        11.086,
+        18.283
+      ],
+      "rtf": [
+        0.864,
+        1.857
+      ],
+      "raw_wer": 132.65
+    },
+    "all": {
+      "n": 32,
+      "words": 738,
+      "chars": 4079,
+      "SID": [
+        503,
+        580,
+        61
+      ],
+      "rejected": 0,
+      "empty": 1,
+      "lid": 25,
+      "wer": 155.01,
+      "cer": 108.63,
+      "preprocess_s": [
+        0.276,
+        0.87
+      ],
+      "inference_s": [
+        10.315,
+        17.823
+      ],
+      "rtf": [
+        0.823,
+        1.808
+      ],
+      "raw_wer": 118.8
+    }
+  }
+}

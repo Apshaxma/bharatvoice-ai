@@ -7,7 +7,7 @@
  * This module is free of Convex imports so it can be unit-tested directly.
  */
 
-import type { LLMStructuredError } from "./llm";
+
 
 /**
  * Map an LLM error + optional structured error to a user-friendly message.

@@ -1,0 +1,3 @@
+# Bounded upgrade
+
+Gate deployment first. Remove the cloud recording path. Make the credential-free default independent of Convex. Measure Faster Whisper tiny CPU INT8 using the first 20 regular WAV members per language from FLEURS test archives. Use identical samples for greedy and beam 3, automatic language identification, NFC and case folding, punctuation as spaces, whitespace words and non-space code points. Preserve scripts and numerals. Score rejected input as empty. Use greedy by default unless beam 3 improves pooled absolute WER by at least two percentage points with median RTF at most 1.25 times greedy. Report convenience-sample limitations.

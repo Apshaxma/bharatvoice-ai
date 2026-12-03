@@ -26,7 +26,7 @@ export const TOOLS: ToolDefinition[] = [
     requiresApproval: false,
     argsSchema: '{"city": "string (e.g. Mumbai, Pune, Delhi)", "date": "today | tomorrow"}',
     execute: async (args) => {
-      const city = typeof args.city === "string" ? args.city : "Mumbai";
+      const city = typeof args.city === "string" ? args.city : "";
       const date = typeof args.date === "string" ? args.date : "today";
       const w = await getWeather(city, date);
       return {
@@ -51,9 +51,11 @@ export const TOOLS: ToolDefinition[] = [
       '{"from": "pickup city", "to": "drop-off city", "when": "today | tomorrow"}',
     execute: async (args) => {
       // Demo booking — a real deployment would call an Ola/Uber/redBus API here.
-      const from = typeof args.from === "string" ? args.from : "Mumbai";
-      const to = typeof args.to === "string" ? args.to : "Pune";
+      const {from,to}=args;
+      if (typeof from !== "string" || typeof to !== "string" || !from.trim() || !to.trim() || from===to)
+        throw new Error("Distinct pickup and destination required");
       return {
+        simulated: true,
         bookingId: `BV-CAB-${Date.now().toString(36).toUpperCase()}`,
         from,
         to,
@@ -75,7 +77,7 @@ export function summarizeToolCall(
   args: Record<string, unknown>,
 ): string {
   if (name === "bookCab") {
-    return `Book a cab from ${args.from ?? "Mumbai"} to ${args.to ?? "Pune"}${
+    return `Simulate a cab from ${args.from ?? "?"} to ${args.to ?? "?"}${
       args.when === "tomorrow" ? " tomorrow" : " today"
     }`;
   }
