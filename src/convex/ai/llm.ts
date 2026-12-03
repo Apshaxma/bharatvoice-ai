@@ -528,10 +528,9 @@ export class MockLLMProvider implements LLMProvider {
 
   complete(
     messages: LLMMessage[],
-    _options: LLMOptions = {},
   ): Promise<LLMResult> {
     // Simulate provider latency so latency instrumentation is exercised.
-    const latencyMs = 180 + Math.random() * 220;
+    const started = performance.now();
     const system = messages.find((m) => m.role === "system")?.content ?? "";
     const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
@@ -552,7 +551,7 @@ export class MockLLMProvider implements LLMProvider {
 
     return Promise.resolve({
       content,
-      latencyMs,
+      latencyMs: performance.now()-started,
       provider: this.name,
       model: this.model,
       promptTokens: messages.reduce((n, m) => n + m.content.length, 0),
@@ -585,12 +584,14 @@ export class MockLLMProvider implements LLMProvider {
         },
       });
     }
-    if (wantsCab) {
+    const route = this.cities.map(c => ({name:c.name, pos:Math.min(...c.aliases.map(a => lower.indexOf(a)).filter(i=>i>=0))}))
+      .filter(c=>Number.isFinite(c.pos)).sort((a,b)=>a.pos-b.pos);
+    if (wantsCab && route.length === 2) {
       toolCalls.push({
         name: "bookCab",
         args: {
-          from: city?.name ?? "Mumbai",
-          to: "Pune",
+          from: route[0].name,
+          to: route[1].name,
           when: date ?? "today",
         },
       });
@@ -652,10 +653,10 @@ export class MockLLMProvider implements LLMProvider {
       if (cabEntry.status === "skipped_user_denied") {
         return this.cabDeniedAnswer(language);
       }
-      return this.cabAnswer(language, city);
+      return "Cab simulation only. Please specify pickup and destination, then review the approval.";
     }
     if (this.cabWords.some((w) => lower.includes(w))) {
-      return this.cabAnswer(language, city);
+      return "Cab simulation only. Please specify pickup and destination, then review the approval.";
     }
     return this.greetingAnswer(language, city);
   }
@@ -695,15 +696,6 @@ export class MockLLMProvider implements LLMProvider {
       byLang[lang] ??
       `Tomorrow in ${city} the weather will be clear. High of ${tMax}°C and low of ${tMin}°C, with a ${precip}% chance of rain. Good weather for the trip.`;
     return `${template} ${date === "today" ? "" : ""}`.trim();
-  }
-
-  private cabAnswer(lang: string, city: string): string {
-    const byLang: Record<string, string> = {
-      "hi-IN": `मैंने ${city} से पुणे के लिए कैब बुक कर दी है। ड्राइवर 4 मिनट में पहुँचेंगे, किराया लगभग ₹1,240 होगा। यात्रा शुभ हो!`,
-      "mr-IN": `${city} ते पुणेसाठी कॅब बुक केली आहे. ड्रायव्हर ४ मिनिटांत पोहोचेल, भाडे सुमारे ₹१,२४० असेल.`,
-      "en-IN": `I've booked your cab from ${city} to Pune. The driver will arrive in about 4 minutes and the fare is approximately ₹1,240. Safe travels!`,
-    };
-    return byLang[lang] ?? byLang["en-IN"];
   }
 
   private greetingAnswer(lang: string, city: string): string {
@@ -760,7 +752,7 @@ export class MockLLMProvider implements LLMProvider {
   }
 
   private detectLanguage(text: string): string {
-    if (/[తెలుగు\u0C00-\u0C7F]/.test(text)) return "te-IN";
+    if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN";
     if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN";
     if (/[\u0980-\u09FF]/.test(text)) return "bn-IN";
     if (/[\u0C80-\u0CFF]/.test(text)) return "kn-IN";
@@ -791,7 +783,8 @@ export interface LLMProviderConfig {
 }
 
 export function createLLMProvider(config: LLMProviderConfig): LLMProvider {
-  const useMock = config.mockMode || (!config.apiKey && !config.openAiApiKey);
+  if (!config.mockMode && !config.apiKey && !config.openAiApiKey) throw new Error("Hosted provider credentials missing");
+  const useMock = config.mockMode;
   if (useMock) return new MockLLMProvider();
   if (config.openAiApiKey) {
     return new OpenAICompatibleLLMProvider({

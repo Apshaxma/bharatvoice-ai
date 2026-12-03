@@ -1,0 +1,5 @@
+# Baseline at 21a11b3
+
+Bun 1.3.3 frozen installation succeeded. TypeScript and Vite production build passed. The seven test files passed 100 tests with 323 expectations. ESLint reported 14 errors and 17 warnings.
+
+Main pushes triggered Convex publishing. The platform toolbar exposed a manual publish link. The browser recognizer applied a configured locale (default Hindi). The alternative microphone path requested an unauthenticated upload URL. The transcription action read a caller-supplied storage ID, used a deterministic mock and lacked deletion on both success and failure. The weather implementation invented a forecast on provider failure. Cab execution generated a simulated fare and identifier. The mock planner supplied Pune as destination. Agent actions cast identity.subject directly to a user ID. The approval decision mutation checked ownership but the resume action fetched arbitrary approval IDs without binding them to the requested run or consuming them. The instrumentation module could send stack traces outside the app. Git tracked 35 isolate files.

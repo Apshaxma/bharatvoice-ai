@@ -1,224 +1,89 @@
-# BharatVoice AI
+![BharatVoice AI banner](docs/banner.svg)
 
-> A production-oriented multilingual voice agent built for India's languages.
+# BharatVoice AI · Multilingual conversational intelligence
 
-Speak in Hindi, Marathi, Tamil, Telugu, Bengali or English — BharatVoice
-**detects the language, transcribes the speech, plans an action, calls real
-tools** (live weather, gated cab bookings), **answers in your language** and
-**speaks the answer back**, while logging every stage and scoring its own
-performance.
+A credential-free speech workspace for recording, transcribing and reviewing English, Hindi, Marathi and Tamil on a CPU. Ask a weather question, correct a simulated cab route and inspect the actual recognition errors before allowing a tool to act.
 
-Built to demonstrate production AI-agent engineering: provider abstraction,
-retries and backoff, deterministic offline mocks, human-in-the-loop safety,
-per-run observability, and runtime self-evaluation.
+**Measured on 80 human recordings:** Whisper tiny INT8 with beam width three scored **148.01% pooled WER**, **108.25% CER** and **0.283 median inference RTF**. Insertion-heavy output and quiet-audio failures make transcript review essential. The project is ready for a supervised local portfolio demo.
 
-## The 15-point pipeline
+![Assistant workspace showing a labelled Mumbai weather fixture](docs/screenshots/assistant.png)
 
-Every turn runs: **listen → detect language → transcribe → understand intent →
-maintain conversation memory → decide tools → call tools (gated by approval
-policy) → generate answer → translate/answer in the user's language → convert
-to speech → play it back → self-evaluate → log latency/tools/models → require
-human approval for sensitive actions → stay deployable as a real app.**
+## Try the credential-free demo
 
-Every turn is also **scored twice**: instantly by a zero-latency heuristic, and
-asynchronously by an **LLM-as-judge** that evaluates the completed turn against
-a five-criterion rubric (completeness, grounding, language, conciseness,
-latency) without slowing down the conversation.
+Use Bun 1.3.3. Dependency installation downloads packages; the running text demo uses loopback and requires no Convex account, credentials, model or external font.
 
-## Architecture
-
-```
-Browser (React 19 + Vite)
-  ├─ MediaRecorder (WebM/Opus) ────────────┐
-  ├─ speechSynthesis (browser TTS fallback) │
-  └─ Assistant UI (chat + pipeline trace)   │
-                                           ▼
-┌──────────────────────────────────────────────────────┐
-│ Convex backend                                        │
-│  audio.ts          → storage upload URL               │
-│  transcribe.ts     → STT action (mock; live is browser)│
-│  agent.ts          → runAgent / resumeApproval        │
-│  ai/stt.ts         → SpeechToTextProvider (mock)      │
-│  ai/llm.ts         → LLMProvider (any LLM | mock)     │
-│  tools/*           → registry + weather (Open-Meteo)  │
-│  agentDb.ts        → conversations, runs, approvals   │
-└──────────────┬───────────────────────────────────────┘
-               │
-   ┌───────────┼───────────────┐
-   ▼           ▼               ▼
- Open-Meteo  Your LLM (any   VLY AI gateway
- (no key)    OpenAI-compatible) (auto key)
+```sh
+bun install --frozen-lockfile
+bun run dev --strictPort
 ```
 
-### One turn, end to end
+Visit **http://127.0.0.1:5173**. Ask “weather in Mumbai”, then “what about Delhi?”. Enter “cab from Mumbai”, supply “Pune”, review the route, then approve or reject. History and Clear session only affect this browser tab.
 
-1. **Listen** — the mic is tapped; live speech is recognized in the browser
-   via the Web Speech API (no upload, no key). Browsers without it fall back
-   to `MediaRecorder` → backend mock STT.
-2. **Transcribe** — recognition is browser-native; only text + metadata are
-   ever stored. Raw audio never leaves the device.
-3. **Understand** — a *planner* LLM call classifies intent and declares needed
-   tools as strict JSON.
-4. **Gate** — tool calls are checked against the registry. Safe tools
-   (`getWeather`) run; sensitive tools (`bookCab`) become approval requests and
-   **never execute without your explicit decision**.
-5. **Act** — safe tools run (Open-Meteo geocoding + forecast, with a mock
-   fallback so the agent never crashes on network failure).
-6. **Answer** — a *responder* LLM call writes 1–3 spoken-friendly sentences in
-   the detected language, grounded in tool results.
-7. **Speak** — the browser's `speechSynthesis` speaks the answer in the
-   detected language. No TTS vendor or key.
-8. **Observe** — per-stage latency, intent, tool calls, model usage and a
-   self-evaluation score persist to `agentRuns` and surface in the **Insights**
-   tab.
+## Run real speech inference
 
-## Tech stack
+Use Python 3.14, FFmpeg on PATH, and the same Bun frontend. Acquire the pinned public model once. Run the service in a second terminal as an ordinary user.
 
-- **Frontend:** React 19 · Vite · TypeScript · Tailwind v4 · shadcn/ui · Framer Motion · Lucide
-- **Backend & DB:** Convex (actions, queries, storage, reactive subscriptions)
-- **Auth:** Convex Auth (email OTP + anonymous)
-- **Speech-to-text:** browser Web Speech API (`SpeechRecognition`) → deterministic mock fallback
-- **Text-to-speech:** browser `speechSynthesis` (no vendor or key)
-- **LLM:** pluggable & vendor-independent — any OpenAI-compatible endpoint, the VLY AI gateway, or the deterministic offline mock
-- **Weather:** Open-Meteo (free, no key)
-- **Tests:** Bun's built-in runner — `bun test`
-
-## Repository layout
-
-```
-src/
-  convex/
-    ai/          language registry, STT/LLM/TTS provider abstractions (+ mocks)
-    tools/       tool registry, weather tool, approval policy
-    agent.ts     the agent pipeline (runAgent, resumeApproval)
-    agentDb.ts   conversations, messages, runs, metrics, approvals
-    transcribe.ts, audio.ts   transcription service + upload URL
-    schema.ts    auth tables + product tables
-  components/assistant/  Assistant chat · pipeline trace · approvals · history · insights
-  pages/         Landing · Auth · Dashboard layout · NotFound
-  lib/voice.ts   MediaRecorder capture + browser speech synthesis
-tests/           unit + offline eval suite (bun test)
-PROJECT_PLAN.md  goals, architecture, risks, testing/eval/deployment strategy
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r speech/requirements.txt
+python speech/acquire.py model .models/tiny
+python speech/server.py .models/tiny
 ```
 
-## Getting started
+Select **Local Whisper**. Record a short utterance or open a WAV, WebM or Ogg file. The local worker transcribes the completed recording. It returns timestamped segments and measured timings. Review or edit the transcript before sending. If the model or microphone is unavailable, type the turn. Local playback requires a matching installed browser voice.
 
-```bash
-bun install
-bun convex dev        # local Convex dev (codegen)
-bun dev               # Vite dev server
-bun test              # unit + offline eval suite
-bun tsc -b --noEmit   # typecheck
-```
+![Local transcription with a reviewed speech fixture](docs/screenshots/transcript.png)
 
-### Environment variables (set via the platform's Keys UI, never `.env`)
-
-| Variable | Purpose | Required |
+| Mode | Speech and dialogue | Data flow |
 |---|---|---|
-| `VLY_INTEGRATION_KEY` | VLY AI gateway token (auto-injected) | auto |
-| `AGENT_LLM_MODEL` | Model id on the VLY gateway, e.g. `gpt-5-mini` | no |
-| `LLM_API_KEY` | Key for **any** OpenAI-compatible LLM endpoint | no* |
-| `LLM_BASE_URL` | OpenAI-compatible base URL (default `https://api.openai.com/v1`) | no |
-| `LLM_MODEL` | Model id for the OpenAI-compatible endpoint, e.g. `gpt-4o-mini`, `llama-3.1-8b`, `deepseek-chat` | no |
-| `MOCK_MODE` | `true` forces the mock LLM | no |
+| Default offline | Keyboard, deterministic rules, labelled weather and cab simulations | Tab memory; no external runtime requests observed in the tested path |
+| Local speech | Faster Whisper tiny INT8 with automatic detection or a hint; same dialogue rules | Browser → loopback worker → editable transcript |
+| Optional hosted workspace | Configured browser recognition, Convex history, optional configured LLM, live weather or an unavailable status | Browser recognition may use vendor services; transcript may reach Convex and the selected model |
+| Legacy mock STT | Explicit unit-test or demonstration provider | Cloud audio uploads and stored-audio transcription are disabled |
 
-\* Speech is fully browser-native (Web Speech API recognition + `speechSynthesis`)
-— no speech keys are ever needed. With **no LLM keys** the agent runs on the
-deterministic offline mock brain; set `LLM_API_KEY` to point at any
-OpenAI-compatible model, or use the auto-injected VLY gateway key. An explicit
-`LLM_API_KEY` always wins over the gateway.
+## What the measurements show
 
-## LLM-as-judge evaluation
+| Language | Human clips | Selected model WER | CER | Correct automatic language IDs |
+|---|---:|---:|---:|---:|
+| English | 20 | 54.77% | 51.18% | 11/20 |
+| Hindi | 20 | 149.72% | 153.91% | 19/20 |
+| Marathi | 20 | 136.39% | 112.76% | 12/20 |
+| Tamil | 20 | 277.55% | 111.95% | 9/20 |
 
-Completed turns are scored by an LLM judge (`src/convex/ai/judge.ts`) that
-reads the same rubric as the runtime heuristic and returns a 0–1 score with
-per-criterion notes:
+All four have actual local speech tests. Browser support and voices vary by installation. No human Hindi-English code-switching result is available. Median/p95 model inference was 2.96/9.61 seconds over 71 decoded recordings. Rejected inputs still count toward recognition errors. The separate text benchmark passed 11 of 12 final scripts for expected intent and grounded completion.
 
-- **Manual** — the "Run LLM judge" button on the **Insights** tab scores your
-  recent unscored runs immediately.
-- **Automatic** — a scheduled job (`crons.ts`) scores unscored runs every 30
-  minutes.
-- **Resilient** — the judge uses the same `LLMProvider` as the agent (your
-  configured LLM live, deterministic mock brain offline). If the judge model fails or
-  returns malformed output, it falls back to the shared heuristic scorer
-  instead of failing the run.
+## Reproduce the evaluation
 
-Judge scores persist on `agentRuns` (`judgeScore`, `judgeCriteria`,
-`judgeNotes`, provider/model, latency) and roll up into the Insights
-statistics and per-run table.
-
-## Human-in-the-loop
-
-Sensitive actions (cab bookings) land in the **Approvals** tab as pending
-requests. Approving executes the tool and resumes the turn (the responder
-answers grounded in the real result); denying acknowledges the cancellation —
-the sensitive tool's result is never fabricated.
-
-## Observability
-
-- Structured JSON log lines per run (`service: bharatvoice-agent` /
-  `bharatvoice-transcribe`) with request ids for trace correlation.
-- `agentRuns` rows: intent, tool calls, per-stage latency (STT/LLM/tools/TTS),
-  providers + models, self-eval score, status (success/error/pending_approval).
-- **Insights** tab: success rate, latency breakdown, tool counts, model/intent/
-  language distributions, runs-per-day chart, recent-run table.
-
-## Testing & evaluation
-
-`bun test` runs 59 tests across 6 files with zero external dependencies:
-
-- **languages** — registry integrity (23 codes, uniqueness, lookups, labels)
-- **stt** — mock provider modes and factory rules
-- **llm** — JSON extraction, and an **offline eval set**: Hindi/Hinglish/
-  Marathi/Tamil/English utterances asserting intent + tool-call accuracy
-- **weather** — WMO mapping, deterministic mock fallback
-- **tools** — approval policy invariant, booking shape, summaries
-- **judge** — the LLM-as-judge layer: rubric scoring via the mock brain,
-  determinism, and heuristic fallback on judge-model failure
-
-Every successful agent turn also scores itself (0–1) on grounding, language
-match, conciseness and latency budget — and the LLM-as-judge layer re-scores
-completed turns asynchronously against the same rubric.
-
-## Deployment (Freebuff + Convex Cloud)
-
-The app is split into two parts: the **frontend** (hosted on Freebuff)
-and the **Convex backend** (functions + database, Convex Cloud).
-
-### Frontend → Freebuff
-
-Freebuff hosts the Vite frontend automatically — just push your changes
-from the Freebuff editor. No extra build or deploy steps needed.
-
-### Backend → Convex Cloud
-
-Convex functions are deployed by Freebuff when you edit Convex source files.
-To deploy manually or via CI:
-
-```bash
-bunx convex deploy
+```sh
+python speech/acquire.py corpus .corpus
+python speech/evaluate.py .models/tiny .corpus /tmp/bharatvoice-beam1.jsonl --beam 1
+python speech/evaluate.py .models/tiny .corpus /tmp/bharatvoice-beam3.jsonl --beam 3
+bun scripts/dialogue-eval.ts
+bun test --coverage
+python -m pytest speech
+bun tsc -b --noEmit
+bun run lint
+bun run build
 ```
 
-Set **server-side** env vars in the **Convex dashboard** (read via
-`process.env` inside actions):
+The evaluator requires a fresh output filename. Compare recording SHA-256 values and edit counts with the checked-in JSONL files. Hardware and scheduling affect timings. The default frontend build is static; the inference service must stay bound to loopback. For browser QA install Playwright for Python and Chromium, run both local processes, then run `python speech/browser_check.py PATH_TO_ENGLISH_FIXTURE.wav docs/screenshots`.
 
-| Variable | Purpose |
+## Hosted workspace and deployment
+
+Set `VITE_ENABLE_HOSTED=true` and `VITE_CONVEX_URL` only for an intentionally configured backend. The original Assistant, Approvals, History and Insights remain available there. `/local` opens the local adapter even in this configuration. Hosted weather calls Open-Meteo. Hosted LLMs need explicit provider credentials; `MOCK_MODE=true` selects the demonstration LLM. Judging requires separate operator opt-in. Review vendor processing terms before sending user content.
+
+Pushes and pull requests run verification. Production deployment requires a manual dispatch from main, protected environment reviewers, prevention of self-review and the dedicated environment secret. The branch was verified locally. No hosted run or public deployment was performed.
+
+## Technical documentation
+
+| To inspect | Read |
 |---|---|
-| `LLM_API_KEY` | Key for any OpenAI-compatible LLM endpoint (e.g. OpenRouter) |
-| `LLM_MODEL` | Model slug, e.g. `meta-llama/llama-3.1-8b-instruct:free` |
-| `LLM_BASE_URL` | Base URL (default: `https://openrouter.ai/api/v1`) |
-| `VLY_INTEGRATION_KEY` | VLY AI gateway token (auto-injected by the platform) |
-   | `LLM_BASE_URL` | OpenAI-compatible base URL |
-   | `LLM_MODEL` | Model id for that endpoint |
-   | `MOCK_MODE` | `true` forces the offline mock brain |
+| Audio data flow, interaction states and approval lifecycle | [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/PRIVACY_REVIEW.md) · [Security](docs/SECURITY_REVIEW.md) |
+| Inputs, rights and scoring | [FLEURS data card](docs/DATASET_CARD.md) · [Model card](docs/MODEL_CARD.md) · [Methodology](docs/SPEECH_METHODOLOGY.md) |
+| Raw evidence and trade-offs | [Evaluation report](docs/EVALUATION_REPORT.md) · [Metrics](docs/metrics.json) · [Mobile screenshot](docs/screenshots/evaluation-mobile.png) |
+| Engineering decisions | [Initial audit](docs/INITIAL_AUDIT.md) · [Upgrade plan](docs/UPGRADE_PLAN.md) · [Final audit](docs/FINAL_AUDIT.md) · [Case study](docs/PROJECT_CASE_STUDY.md) |
+| Rehearse the project | [Demo](docs/DEMO_GUIDE.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [40 interview questions](docs/INTERVIEW_PREPARATION.md) |
+| Publication decision | [Limitations](docs/KNOWN_LIMITATIONS.md) · [Release readiness](docs/RELEASE_READINESS.md) · [AI assistance](docs/AI_ASSISTANCE.md) |
 
-   With no keys the agent runs fully offline on the deterministic mock.
-   `CONVEX_SITE_URL` (used by Convex Auth) is set automatically on the
-   deployment.
-
-> The Freebuff Web platform can also run both halves as managed services;
-> publish through the platform flow. Secrets live in the platform's Keys UI.
-
----
-
-Built with React, Convex, browser-native speech, Open-Meteo and a pluggable LLM layer.
+The results use Google FLEURS under CC BY 4.0 and Systran's MIT-licensed conversion of OpenAI Whisper tiny. The original BharatVoice logo is inherited; rights confirmation is a publication gate. No new project software license has been assigned.

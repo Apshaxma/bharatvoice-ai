@@ -264,14 +264,8 @@ describe("LLM provider factory — vendor-independent", () => {
     ).toBe("mock-llm");
   });
 
-  test("no keys at all falls back to mock", () => {
-    expect(createLLMProvider({ mockMode: false, apiKey: "" }).name).toBe(
-      "mock-llm",
-    );
-    expect(
-      createLLMProvider({ mockMode: false, apiKey: "", openAiApiKey: "" })
-        .name,
-    ).toBe("mock-llm");
+  test("missing hosted credentials fail explicitly", () => {
+    expect(()=>createLLMProvider({mockMode:false,apiKey:""})).toThrow();
   });
 
   test("VLY gateway key selects the gateway provider", () => {

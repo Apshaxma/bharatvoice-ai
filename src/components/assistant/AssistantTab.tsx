@@ -1,6 +1,6 @@
 import { api } from "@/convex/_generated/api";
 import { LANGUAGES, getLanguageLabel } from "@/convex/ai/languages";
-import { useAction, useMutation, useQuery } from "convex/react";
+import { useAction, useQuery } from "convex/react";
 import {
   AudioLines,
   Check,
@@ -30,10 +30,8 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   browserSpeechAvailable,
   browserSpeechRecognitionAvailable,
-  isMediaRecorderSupported,
   speakText,
   startListeningSession,
-  startRecordingSession,
   stopSpeaking,
   type ListeningSession,
 } from "@/lib/voice";
@@ -84,8 +82,6 @@ export default function AssistantTab() {
   );
 
   const runAgent = useAction(api.agent.runAgent);
-  const generateUploadUrl = useMutation(api.audio.generateUploadUrl);
-  const transcribeAudio = useAction(api.transcribe.transcribeAudio);
 
   const [input, setInput] = useState("");
   const [language, setLanguage] = useState<string>("auto");
@@ -98,14 +94,13 @@ export default function AssistantTab() {
 
   // Clear the last trace when the conversation changes (via History links or
   // the switcher) so it never shows under the wrong conversation.
-  useEffect(() => {
+  const [previousParam,setPreviousParam]=useState(paramConv);
+  if(previousParam!==paramConv){
+    setPreviousParam(paramConv);
     setActiveConvId(paramConv);
     setLastResponse(null);
-  }, [paramConv]);
+  }
 
-  const recorderRef = useRef<Awaited<ReturnType<typeof startRecordingSession>> | null>(
-    null,
-  );
   const listeningRef = useRef<ListeningSession | null>(null);
   const listeningStartedAtRef = useRef<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -115,9 +110,7 @@ export default function AssistantTab() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, isProcessing]);
 
-  const activeConversation = conversations.find(
-    (c) => c._id === activeConvId,
-  );
+
 
   // ------------------------------------------------------------------
   // Send a turn through the agent pipeline
@@ -241,52 +234,8 @@ export default function AssistantTab() {
         session.stop();
         return;
       }
-      const session = recorderRef.current;
-      recorderRef.current = null;
-      setIsRecording(false);
-      if (!session) return;
-      setStage("transcribing");
-      try {
-        const { blob, mimeType, durationMs } = await session.stop();
-        const uploadUrl = await generateUploadUrl();
-        const put = await fetch(uploadUrl, {
-          method: "PUT",
-          headers: { "Content-Type": mimeType },
-          body: blob,
-        });
-        if (!put.ok) throw new Error("Audio upload failed");
-        const storageId = uploadUrl.split("/").pop()?.split("?")[0];
-        if (!storageId) throw new Error("Upload failed");
-
-        const stt = await transcribeAudio({
-          storageId: storageId as Id<"_storage">,
-          mimeType,
-          languageCode:
-            language !== "auto" && language !== "detected"
-              ? language
-              : undefined,
-          mode: "transcribe",
-          audioDurationMs: durationMs,
-          recordedAt: Date.now(),
-        });
-
-        if (!stt.ok || !stt.transcript) {
-          toast.error(stt.errorMessage ?? "Could not understand the audio.");
-          setStage("planning");
-          return;
-        }
-        await sendTurn(stt.transcript, "voice", {
-          sttLatencyMs: stt.sttLatencyMs,
-          languageProbability: stt.languageProbability ?? undefined,
-        });
-      } catch (err) {
-        console.error("Recording flow failed:", err);
-        toast.error(
-          err instanceof Error ? err.message : "Recording failed. Try again.",
-        );
-        setStage("planning");
-      }
     } else {
+      stopSpeaking();
       // Preferred path: live Web Speech API recognition — no uploads, no keys.
       if (browserSpeechRecognitionAvailable()) {
         const startedAt = Date.now();
@@ -333,22 +282,7 @@ export default function AssistantTab() {
         return;
       }
 
-      // Fallback: record audio → upload → backend (mock) STT.
-      if (!isMediaRecorderSupported()) {
-        toast.error(
-          "This browser does not support speech recognition or audio recording. Type instead.",
-        );
-        return;
-      }
-      try {
-        const session = await startRecordingSession();
-        recorderRef.current = session;
-        setIsRecording(true);
-      } catch {
-        toast.error(
-          "Microphone access denied. Allow the mic, or type your question instead.",
-        );
-      }
+      toast.error("Browser recognition is unavailable. Type your message or open the local speech workspace.");
     }
   };
 
@@ -363,8 +297,7 @@ export default function AssistantTab() {
             Voice Assistant
           </h1>
           <p className="text-sm text-muted-foreground">
-            Speak in any Indian language — the agent listens, understands, acts
-            and answers back in your language.
+            Choose a recognition language or type a message. Cab requests are simulations.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -373,7 +306,7 @@ export default function AssistantTab() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="auto">🌐 Auto-detect</SelectItem>
+              <SelectItem value="auto">Default browser locale (Hindi)</SelectItem>
               {LANGUAGES.map((l) => (
                 <SelectItem key={l.code} value={l.code}>
                   {l.nativeName} · {l.name}
@@ -532,7 +465,7 @@ export default function AssistantTab() {
             <Mic className="size-3" />
             {isRecording
               ? "Listening — tap the square to stop and send."
-              : "Live transcription in your browser — no audio leaves your device."}
+              : "Browser recognition may send audio to your browser vendor. Sent text is stored in Convex."}
           </p>
         </div>
       </Card>
@@ -558,8 +491,7 @@ function EmptyState({ onPick }: { onPick: (text: string) => void }) {
           Speak your language. We&apos;ll speak it back.
         </h2>
         <p className="text-sm leading-6 text-muted-foreground">
-          Try a weather question in Hindi, Marathi or Tamil — the agent detects
-          the language, fetches live weather and replies out loud.
+          Try a weather question for a named city. Playback depends on available browser voices.
         </p>
       </div>
       <div className="flex max-w-lg flex-wrap items-center justify-center gap-2">

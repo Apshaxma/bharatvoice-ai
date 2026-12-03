@@ -39,10 +39,10 @@ describe("summarizeToolCall", () => {
     ).toBe("Check weather for Pune tomorrow");
     expect(
       summarizeToolCall("bookCab", { from: "Mumbai", to: "Pune", when: "today" }),
-    ).toBe("Book a cab from Mumbai to Pune today");
+    ).toBe("Simulate a cab from Mumbai to Pune today");
     expect(
       summarizeToolCall("bookCab", { from: "Mumbai", to: "Pune", when: "tomorrow" }),
-    ).toBe("Book a cab from Mumbai to Pune tomorrow");
+    ).toBe("Simulate a cab from Mumbai to Pune tomorrow");
   });
 });
 
@@ -62,20 +62,7 @@ describe("bookCab tool", () => {
     expect(result.cabType).toBe("AC Sedan");
   });
 
-  test("missing args default safely", async () => {
-    const tool = getTool("bookCab")!;
-    const result = await tool.execute({});
-    expect(result.from).toBe("Mumbai");
-    expect(result.to).toBe("Pune");
-  });
-});
-
-describe("getWeather tool", () => {
-  test("returns numeric fields usable by the responder", async () => {
-    const tool = getTool("getWeather")!;
-    const result = await tool.execute({ city: "zzz-not-a-city-42", date: "today" });
-    expect(typeof result.temperatureMax).toBe("number");
-    expect(typeof result.precipitationProbability).toBe("number");
-    expect(typeof result.description).toBe("string");
+  test("missing route requires clarification", async () => {
+    await expect(getTool("bookCab")!.execute({})).rejects.toThrow();
   });
 });

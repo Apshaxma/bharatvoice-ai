@@ -1,9 +1,10 @@
+/** Cloud audio uploads retired. Old clients fail closed. */
 import { mutation } from "./_generated/server";
-
-/** Returns a short-lived URL the client can PUT audio to before transcribing. */
 export const generateUploadUrl = mutation({
   args: {},
-  handler: async (ctx) => {
-    return await ctx.storage.generateUploadUrl();
+  handler: async (): Promise<string> => {
+    throw new Error(
+      "Audio uploads are disabled. Use the local speech workspace.",
+    );
   },
 });

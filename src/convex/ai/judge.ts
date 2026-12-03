@@ -23,7 +23,6 @@
 import { parseLlmJson, type LLMMessage, type LLMProvider } from "./llm";
 import {
   heuristicScore,
-  languageScriptMatches,
   type ScoreCriterion,
   type ScoreToolCall,
 } from "./scoring";

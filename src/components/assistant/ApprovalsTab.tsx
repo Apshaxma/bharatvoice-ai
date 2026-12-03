@@ -35,11 +35,12 @@ export default function ApprovalsTab() {
     try {
       await decideApproval({ approvalId, decision });
       if (runId) {
-        await resumeApproval({ runId, approvalIds: [approvalId] });
+        const result=await resumeApproval({ runId, approvalIds: [approvalId] });
+        if(result.status==="error")throw new Error("Decision saved. Simulation could not be completed.");
       }
       toast.success(
         decision === "approved"
-          ? "Approved — the action was executed and the answer is ready."
+          ? "Approval saved. This is a cab simulation."
           : "Denied — the action was skipped.",
       );
     } catch (err) {

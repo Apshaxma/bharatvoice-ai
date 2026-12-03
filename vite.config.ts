@@ -1,4 +1,4 @@
-import { vlyPlugin } from "@vly-ai/integrations";
+
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), vlyPlugin(), tailwindcss()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -90,7 +90,7 @@ export default defineConfig({
   // Performance hints
   server: {
     // Bind to all interfaces so WebContainer's server-ready event fires.
-    host: true,
+    host: "127.0.0.1",
     port: 5173,
     // Keep HMR on, but disable full-screen error overlay
     hmr: {

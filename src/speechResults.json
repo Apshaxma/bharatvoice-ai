@@ -1,0 +1,106 @@
+[
+  {
+    "language": "en",
+    "n": 20,
+    "wer": 54.77,
+    "cer": 51.18,
+    "word_SID": [
+      18,
+      8,
+      215
+    ],
+    "id_correct": 11,
+    "empty": 9,
+    "timed": 11,
+    "inference": [
+      2.51,
+      4.314
+    ],
+    "rtf": [
+      0.228,
+      0.449
+    ],
+    "preprocess": [
+      0.068,
+      0.095
+    ]
+  },
+  {
+    "language": "hi",
+    "n": 20,
+    "wer": 149.72,
+    "cer": 153.91,
+    "word_SID": [
+      480,
+      263,
+      46
+    ],
+    "id_correct": 19,
+    "empty": 0,
+    "timed": 20,
+    "inference": [
+      2.881,
+      6.706
+    ],
+    "rtf": [
+      0.281,
+      0.648
+    ],
+    "preprocess": [
+      0.07,
+      0.141
+    ]
+  },
+  {
+    "language": "mr",
+    "n": 20,
+    "wer": 136.39,
+    "cer": 112.76,
+    "word_SID": [
+      320,
+      135,
+      51
+    ],
+    "id_correct": 12,
+    "empty": 2,
+    "timed": 20,
+    "inference": [
+      2.595,
+      5.387
+    ],
+    "rtf": [
+      0.218,
+      0.562
+    ],
+    "preprocess": [
+      0.068,
+      0.11
+    ]
+  },
+  {
+    "language": "ta",
+    "n": 20,
+    "wer": 277.55,
+    "cer": 111.95,
+    "word_SID": [
+      297,
+      622,
+      33
+    ],
+    "id_correct": 9,
+    "empty": 1,
+    "timed": 20,
+    "inference": [
+      5.032,
+      9.608
+    ],
+    "rtf": [
+      0.373,
+      0.659
+    ],
+    "preprocess": [
+      0.071,
+      0.094
+    ]
+  }
+]

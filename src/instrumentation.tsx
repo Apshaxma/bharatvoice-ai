@@ -72,7 +72,7 @@ async function reportErrorToVly(errorData: {
   const appId = import.meta.env.VITE_VLY_APP_ID;
   const monitoringUrl = import.meta.env.VITE_VLY_MONITORING_URL;
 
-  if (!appId || !monitoringUrl) {
+  if (import.meta.env.VITE_ENABLE_TELEMETRY !== "true" || !appId || !monitoringUrl) {
     return;
   }
 
@@ -80,8 +80,7 @@ async function reportErrorToVly(errorData: {
     await fetch(monitoringUrl, {
       method: "POST",
       body: JSON.stringify({
-        ...errorData,
-        url: window.location.href,
+        event: errorData.stackTrace ? "runtime_exception" : "runtime_error",
         projectSemanticIdentifier: appId,
       }),
     });

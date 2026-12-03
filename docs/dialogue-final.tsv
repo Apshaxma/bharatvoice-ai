@@ -1,0 +1,12 @@
+मुंबई का मौसम कल कैसा रहेगा?	weather	Mumbai
+आज पुणे में मौसम कैसा है?	weather	Pune
+चेन्नईचे हवामान > उद्या काय?	weather	tomorrow
+நாளை டெல்லி வானிலை எப்படி இருக்கும்?	weather	Delhi
+how warm is Mumbai tomorrow	weather	Mumbai
+weather in Delhi > actually today in Pune	weather	today
+मुंबई से कैब चाहिए > पुणे	approval	Mumbai to Pune
+மும்பை புனே டாக்ஸி > வேண்டாம்	cancel	Cancelled
+don't approve the cab from Delhi to Pune	cancel	Cancelled
+book a taxi from Pune to Chennai > approve	simulate	No real cab
+please order a pizza	unsupported	offline assistant
+weather in Springfield	clarify	Which city
