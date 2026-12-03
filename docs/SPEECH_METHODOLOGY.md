@@ -7,3 +7,7 @@ For English, apply NFC, Unicode case folding, punctuation-to-space and whitespac
 Aggregate edit counts before dividing by aggregate reference length. The dynamic program tracks substitutions, insertions and deletions; ties use tuple ordering documented in evaluate.py. WER above 100% is valid when insertions outnumber correctly recognised reference words. Empty or rejected clips count toward WER, CER, language identification and empty rate. Inference latency excludes rejected inputs. The output manifest includes probability only when the model actually detects language.
 
 The two configurations see the same 80 unique audio hashes. No final recording was used to adjust model parameters. The initial run stopped at the first silence rejection; the evaluator was corrected to count it as an empty result, then restarted. Sorted archive-member samples form a convenience subset. Do not extrapolate these measurements to spontaneous speech, telephone audio, accents or intent accuracy.
+
+The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
+
+The audit reports the fixed normalizer and raw whitespace WER separately. The audit inference comparison used a serial, fixed shuffled order and one CPU thread after the contended full rerun was stopped. The service remains configured for four threads. Audio task smoke cases are synthetic and separate from FLEURS human read speech.

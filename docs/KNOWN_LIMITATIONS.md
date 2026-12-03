@@ -8,3 +8,5 @@
 - Local server cancellation discards a response; a running worker can finish under its timeout. Cold loading per interactive request costs time. A browser-origin check cannot authenticate other processes on the same machine.
 - Hosted weather, hosted LLM responses, protected-environment configuration, real transport, native audio-device compatibility and hosted CI were not verified live. Cloud quotas and recovery from a crash between claim and completion remain open.
 - Existing artwork and repository source lack a verified redistribution grant. Public availability alone does not establish publication rights. No project software license was assigned.
+
+The independent audit supersedes earlier dependency counts. See [dependency findings](DEPENDENCY_SECURITY.md). Hosted publication remains blocked. The local browser discards pending recognition when leaving the Assistant. A running worker can still finish under its deadline.

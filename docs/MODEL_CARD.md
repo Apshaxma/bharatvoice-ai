@@ -7,3 +7,7 @@ Serve complete WAV, WebM or Ogg recordings, up to 8 MB and 60 seconds. FFmpeg de
 English, Hindi, Marathi and Tamil are supported and tested. The local page restricts hints to these four. Automatic model identification can return a different language. Browser recognition and browser voices depend on browser, OS and installed services; neither has an accuracy benchmark here. No language-specific listening panel or MOS.
 
 The four-clip noise diagnostic peaked at 287,096 KiB resident memory on the test host, including the Python process and inference runtime. This is an observed working set, not a guaranteed upper bound for concurrent applications. Beam 3 was selected by the predeclared rule and is the interactive worker default.
+
+The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
+
+The audit compared the MIT-labelled Systran base conversion at ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66, with 147,882,941 bytes in four acquired artifacts. Checksums are in speech/model-base.sha256. Base is an evaluation-only alternative. Tiny remained the interactive checkpoint under the audit RTF ceiling.

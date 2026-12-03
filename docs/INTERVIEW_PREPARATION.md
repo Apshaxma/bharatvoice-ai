@@ -24,3 +24,5 @@ Use the five-minute walkthrough in DEMO_GUIDE.md. Answer each question first fro
 | 18. What does stopping a MediaRecorder leave to clean up? | 38. Where can an interrupted approval remain incomplete? |
 | 19. What evidence supports a voice-language match? | 39. What does a passing dialogue case establish about ASR? |
 | 20. How would you measure acoustic barge-in? | 40. What additional evidence would change the release decision? |
+
+The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.

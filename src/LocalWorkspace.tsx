@@ -52,11 +52,19 @@ function Workspace() {
   }
   function send() {
     if (!input.trim()) return;
-    const turn = respond(context.current, input);
+    submit(input, false);
+  }
+  function submit(message: string, confirmed: boolean) {
+    const turn = respond(context.current, message);
+    if (turn.intent === "simulate" && !confirmed) {
+      setNote("Review the route and use Confirm simulation.");
+      return;
+    }
     context.current = turn.state;
     setLastLanguage(replyLanguage);
-    log((old) => [...old, input, localize(turn, replyLanguage)]);
+    log((old) => [...old, message, localize(turn, replyLanguage)]);
     setInput("");
+    setNote("");
     status(
       turn.intent === "approval"
         ? "Awaiting approval"
@@ -155,7 +163,10 @@ function Workspace() {
           <button
             key={t}
             aria-current={tab === t ? "page" : undefined}
-            onClick={() => setTab(t)}
+            onClick={() => {
+              if (t !== tab && busy) cancel();
+              setTab(t);
+            }}
           >
             {t}
           </button>
@@ -275,6 +286,12 @@ function Workspace() {
             >
               Send message
             </button>
+            {!busy && context.current.pending && (
+              <button type="button" onClick={() => submit("approve", true)}>
+                Confirm simulation · {context.current.pickup} →{" "}
+                {context.current.destination}
+              </button>
+            )}
             <p role="status">
               {state}
               {note && " · " + note}

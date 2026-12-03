@@ -57,3 +57,11 @@ def test_invalid_language_before_model_access():
 
     with pytest.raises(ValueError):
         recognize(None, np.zeros(16000), "invalid")
+
+
+def test_quiet_audio_is_preserved_and_gain_is_bounded():
+    source = wav(np.sin(np.arange(16000) / 8) * 24, 16000)
+    samples = decode(source, "audio/wav")
+    assert len(samples) == 16000
+    assert 0.01 < np.sqrt(np.mean(samples**2)) < 0.021
+    assert np.max(np.abs(samples)) < 0.98

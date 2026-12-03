@@ -18,3 +18,5 @@
 | Async TypeScript and dialogue state | A promise can resolve after another turn. A generation counter drops stale replies. Context stores typed route arguments across turns. | Change the destination before approval; add a test that cancels a pending transcript. | Why does aborting fetch alone fail to prevent stale UI changes? |
 | Tool calling and Convex | A proposed action becomes an immutable approval. A transaction checks owner, run and prior claim; simulation occurs only after claim. | Run the concurrent claim test, then reason through a worker crash after commit. | How would a real external tool change the idempotency design? |
 | Privacy and reproducibility | Audio, reference text and telemetry have different retention paths. A hash identifies bytes, while a license grants rights. | Trace a recorded utterance from browser to process exit. Verify one file against its result manifest. | What cannot a checksum tell you about consent? |
+
+The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.

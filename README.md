@@ -4,9 +4,9 @@
 
 A credential-free speech workspace for recording, transcribing and reviewing English, Hindi, Marathi and Tamil on a CPU. Ask a weather question, correct a simulated cab route and inspect the actual recognition errors before allowing a tool to act.
 
-**Measured on 80 human recordings:** Whisper tiny INT8 with beam width three scored **148.01% pooled WER**, **108.25% CER** and **0.283 median inference RTF**. Insertion-heavy output and quiet-audio failures make transcript review essential. The project is ready for a supervised local portfolio demo.
+**Submitted model-selection benchmark on 80 human recordings:** Whisper tiny INT8 with beam width three scored **148.01% pooled WER**, **108.25% CER** and **0.283 median inference RTF**. Insertion-heavy output and quiet-audio failures make transcript review essential. The independent audit confirmed that the original energy gate rejected nine valid English recordings. The repair uses float PCM and bounded gain. The project remains a supervised local speech engineering prototype.
 
-![Assistant workspace showing a labelled Mumbai weather fixture](docs/screenshots/assistant.png)
+![Assistant workspace showing a labelled Mumbai weather fixture](docs/audit/screenshots/assistant.png)
 
 ## Try the credential-free demo
 
@@ -17,7 +17,7 @@ bun install --frozen-lockfile
 bun run dev --strictPort
 ```
 
-Visit **http://127.0.0.1:5173**. Ask “weather in Mumbai”, then “what about Delhi?”. Enter “cab from Mumbai”, supply “Pune”, review the route, then approve or reject. History and Clear session only affect this browser tab.
+Visit **http://127.0.0.1:5173**. Ask “weather in Mumbai”, then “what about Delhi?”. Enter “cab from Mumbai”, supply “Pune”, review the route, then choose Confirm simulation or type reject. History and Clear session only affect this browser tab.
 
 ## Run real speech inference
 
@@ -31,9 +31,9 @@ python speech/acquire.py model .models/tiny
 python speech/server.py .models/tiny
 ```
 
-Select **Local Whisper**. Record a short utterance or open a WAV, WebM or Ogg file. The local worker transcribes the completed recording. It returns timestamped segments and measured timings. Review or edit the transcript before sending. If the model or microphone is unavailable, type the turn. Local playback requires a matching installed browser voice.
+Select **Local Whisper**. Record a short utterance or open a WAV, WebM or Ogg file. The local worker transcribes the completed recording. It returns timestamped segments and measured timings. Review or edit the transcript before sending. Confirm the displayed route with the dedicated button to run a cab simulation. If the model or microphone is unavailable, type the turn. Local playback requires a matching installed browser voice.
 
-![Local transcription with a reviewed speech fixture](docs/screenshots/transcript.png)
+![Local transcription with a reviewed speech fixture](docs/audit/screenshots/transcript.png)
 
 | Mode | Speech and dialogue | Data flow |
 |---|---|---|
@@ -75,13 +75,17 @@ Set `VITE_ENABLE_HOSTED=true` and `VITE_CONVEX_URL` only for an intentionally co
 
 Pushes and pull requests run verification. Production deployment requires a manual dispatch from main, protected environment reviewers, prevention of self-review and the dedicated environment secret. The branch was verified locally. No hosted run or public deployment was performed.
 
+## Independent audit
+
+The submitted 80 clips were reused for decoder selection. A second manifest was frozen before comparing tiny and base on development clips. See the audit for exact held-out results, automatic versus hinted recognition, synthetic task checks and dependency blockers. Archived UI metrics show the original 80-clip run. [Independent engineering audit](docs/INDEPENDENT_AUDIT.md) · [Speech error analysis](docs/ASR_ERROR_ANALYSIS.md) · [Dependency security](docs/DEPENDENCY_SECURITY.md)
+
 ## Technical documentation
 
 | To inspect | Read |
 |---|---|
 | Audio data flow, interaction states and approval lifecycle | [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/PRIVACY_REVIEW.md) · [Security](docs/SECURITY_REVIEW.md) |
 | Inputs, rights and scoring | [FLEURS data card](docs/DATASET_CARD.md) · [Model card](docs/MODEL_CARD.md) · [Methodology](docs/SPEECH_METHODOLOGY.md) |
-| Raw evidence and trade-offs | [Evaluation report](docs/EVALUATION_REPORT.md) · [Metrics](docs/metrics.json) · [Mobile screenshot](docs/screenshots/evaluation-mobile.png) |
+| Raw evidence and trade-offs | [Evaluation report](docs/EVALUATION_REPORT.md) · [Metrics](docs/metrics.json) · [Mobile screenshot](docs/audit/screenshots/evaluation-mobile.png) |
 | Engineering decisions | [Initial audit](docs/INITIAL_AUDIT.md) · [Upgrade plan](docs/UPGRADE_PLAN.md) · [Final audit](docs/FINAL_AUDIT.md) · [Case study](docs/PROJECT_CASE_STUDY.md) |
 | Rehearse the project | [Demo](docs/DEMO_GUIDE.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [40 interview questions](docs/INTERVIEW_PREPARATION.md) |
 | Publication decision | [Limitations](docs/KNOWN_LIMITATIONS.md) · [Release readiness](docs/RELEASE_READINESS.md) · [AI assistance](docs/AI_ASSISTANCE.md) |

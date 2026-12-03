@@ -10,12 +10,12 @@ import numpy as np
 from faster_whisper import WhisperModel
 
 
-def model_at(directory):
+def model_at(directory, threads=4):
     return WhisperModel(
         str(directory),
         device="cpu",
         compute_type="int8",
-        cpu_threads=4,
+        cpu_threads=threads,
         local_files_only=True,
     )
 
@@ -51,7 +51,7 @@ def decode(data, mime):
             "-ar",
             "16000",
             "-f",
-            "s16le",
+            "f32le",
             "pipe:1",
         ],
         input=data,
@@ -59,10 +59,15 @@ def decode(data, mime):
         check=True,
         timeout=10,
     ).stdout
-    samples = np.frombuffer(raw, dtype="<i2").astype("float32") / 32768
-    if not 1600 <= len(samples) <= 960000 or np.sqrt(np.mean(samples**2)) < 0.001:
-        raise ValueError("Silent, too short, or longer than 60 seconds")
-    return samples
+    samples = np.frombuffer(raw, dtype="<f4")
+    if not 1600 <= len(samples) <= 960000 or not np.isfinite(samples).all():
+        raise ValueError("Invalid audio duration or samples")
+    rms = float(np.sqrt(np.mean(samples**2)))
+    if rms < 0.0001:
+        raise ValueError("Recording energy is below the silence threshold")
+    peak = float(np.max(np.abs(samples)))
+    gain = min(32.0, 0.02 / rms, 0.98 / peak)
+    return samples * gain if gain > 1 else samples
 
 
 def recognize(model, samples, hint=None, beam=3):
@@ -72,6 +77,7 @@ def recognize(model, samples, hint=None, beam=3):
     segments, info = model.transcribe(
         samples,
         language=hint,
+        task="transcribe",
         beam_size=beam,
         temperature=0,
         condition_on_previous_text=False,
