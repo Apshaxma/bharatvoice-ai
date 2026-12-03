@@ -21,3 +21,11 @@
 | zod 3.25.76, 4.4.3, 4.6.7 | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (high) | Forms, provider and lint schemas | 4.6.7 | Cleared |
 
 Bun reported 17 candidate advisories and seven remaining. The Auth.js peer remains pinned to 0.37.4. An override generated peer warnings and left the pinned version present, so it was reverted. The app configures Convex email OTP and anonymous sign-in. Hosted reachability of Auth.js vulnerable branches is unverified and the open critical remains a release blocker. The five brace-expansion advisories concern lint glob handling. No speech workspace user input becomes a glob. A scoped remediation must retain the distinct major versions used by the lint dependency tree.
+
+## Release validation remediation
+
+The candidate pinned an old resolved Auth.js core despite Convex Auth 0.0.95 declaring the compatible range ^0.41.1. An explicit runtime peer pin at 0.41.3 resolves both GHSA-7rqj-j65f-68wh and GHSA-xmf8-cvqr-rfgj without changing Convex Auth's public API. The default offline bundle does not import hosted auth. The optional hosted bundle builds locally. Live auth configuration and reachability were outside this verification.
+
+The five brace-expansion findings concerned transitive 1.x glob expansion in local or CI lint. Use compatible 1.1.22 for minimatch 3.x. Preserve the separate 5.1.2 resolver used by TypeScript ESLint. The explicit dev pin and deduplicated frozen lock avoid an older nested 1.x copy. A clean installation is the verification boundary. No advisory filters or exceptions were added.
+
+Hosted deployment remains disabled independently of the scan. Re-enabling it requires a new reviewed workflow and independent production configuration verification.

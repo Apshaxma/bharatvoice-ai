@@ -35,3 +35,5 @@ Forty authored multilingual development/regression cases passed final-intent and
 Files: beam-1.jsonl, beam-3.jsonl, metrics.json, noise.jsonl, dialogues.tsv, dialogue-final.tsv and dialogue-final.jsonl. See SPEECH_METHODOLOGY.md for scoring and DATASET_CARD.md for attribution.
 
 The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
+
+The [final release validation](FINAL_VALIDATION.md) completes all 28 reserved recordings and distinguishes them from the four earlier inspected clips.

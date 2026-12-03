@@ -218,7 +218,7 @@ function Workspace() {
                     onChange={(e) => setHint(e.target.value)}
                   >
                     {Object.entries({
-                      auto: "Automatic",
+                      auto: "Automatic detection",
                       en: "English",
                       hi: "Hindi",
                       mr: "Marathi",
@@ -229,6 +229,7 @@ function Workspace() {
                       </option>
                     ))}
                   </select>
+                  <small>Choose the spoken language when you know it.</small>
                 </label>
               )}
             </div>
@@ -286,6 +287,11 @@ function Workspace() {
             >
               Send message
             </button>
+            {!busy && input.trim() && (
+              <button type="button" onClick={() => { setInput(""); cancel(); }}>
+                Discard draft
+              </button>
+            )}
             {!busy && context.current.pending && (
               <button type="button" onClick={() => submit("approve", true)}>
                 Confirm simulation · {context.current.pickup} →{" "}

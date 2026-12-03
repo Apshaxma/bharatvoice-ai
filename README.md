@@ -2,7 +2,7 @@
 
 # BharatVoice AI · Multilingual conversational intelligence
 
-A credential-free speech workspace for recording, transcribing and reviewing English, Hindi, Marathi and Tamil on a CPU. Ask a weather question, correct a simulated cab route and inspect the actual recognition errors before allowing a tool to act.
+BharatVoice AI — a supervised multilingual speech engineering prototype featuring local Whisper inference, transcript review, conversational tool use, transactional approvals and reproducible ASR evaluation.
 
 **Submitted model-selection benchmark on 80 human recordings:** Whisper tiny INT8 with beam width three scored **148.01% pooled WER**, **108.25% CER** and **0.283 median inference RTF**. Insertion-heavy output and quiet-audio failures make transcript review essential. The independent audit confirmed that the original energy gate rejected nine valid English recordings. The repair uses float PCM and bounded gain. The project remains a supervised local speech engineering prototype.
 
@@ -31,7 +31,7 @@ python speech/acquire.py model .models/tiny
 python speech/server.py .models/tiny
 ```
 
-Select **Local Whisper**. Record a short utterance or open a WAV, WebM or Ogg file. The local worker transcribes the completed recording. It returns timestamped segments and measured timings. Review or edit the transcript before sending. Confirm the displayed route with the dedicated button to run a cab simulation. If the model or microphone is unavailable, type the turn. Local playback requires a matching installed browser voice.
+Select **Local Whisper**, then choose the spoken language when known. Use automatic detection when the language is unknown. A language hint supplies the locale and cannot establish language-ID accuracy. Record a short utterance or open a WAV, WebM or Ogg file. The local worker transcribes the completed recording. It returns timestamped segments and measured timings. Review or edit the transcript before sending. Confirm the displayed route with the dedicated button to run a cab simulation. If the model or microphone is unavailable, type the turn. Local playback requires a matching installed browser voice.
 
 ![Local transcription with a reviewed speech fixture](docs/audit/screenshots/transcript.png)
 
@@ -51,7 +51,7 @@ Select **Local Whisper**. Record a short utterance or open a WAV, WebM or Ogg fi
 | Marathi | 20 | 136.39% | 112.76% | 12/20 |
 | Tamil | 20 | 277.55% | 111.95% | 9/20 |
 
-All four have actual local speech tests. Browser support and voices vary by installation. No human Hindi-English code-switching result is available. Median/p95 model inference was 2.96/9.61 seconds over 71 decoded recordings. Rejected inputs still count toward recognition errors. The separate text benchmark passed 11 of 12 final scripts for expected intent and grounded completion.
+All four have actual local speech tests. Browser support and voices vary by installation. The local model processes completed utterances. Streaming, physical microphone performance and audible playback timing are unverified. No human Hindi-English code-switching result is available. Median/p95 model inference was 2.96/9.61 seconds over 71 decoded recordings. Rejected inputs still count toward recognition errors. The separate text benchmark passed 11 of 12 final scripts for expected intent and grounded completion. This measures text dialogue only. The synthetic English smoke cases provide limited audio-to-tool evidence, with human multilingual voice task completion unverified.
 
 ## Reproduce the evaluation
 
@@ -73,11 +73,23 @@ The evaluator requires a fresh output filename. Compare recording SHA-256 values
 
 Set `VITE_ENABLE_HOSTED=true` and `VITE_CONVEX_URL` only for an intentionally configured backend. The original Assistant, Approvals, History and Insights remain available there. `/local` opens the local adapter even in this configuration. Hosted weather calls Open-Meteo. Hosted LLMs need explicit provider credentials; `MOCK_MODE=true` selects the demonstration LLM. Judging requires separate operator opt-in. Review vendor processing terms before sending user content.
 
-Pushes and pull requests run verification. Production deployment requires a manual dispatch from main, protected environment reviewers, prevention of self-review and the dedicated environment secret. The branch was verified locally. No hosted run or public deployment was performed.
+Pushes and pull requests run verification. The hosted deployment workflow only reports a release hold. Public deployment remains unapproved, and hosted production auth and environment controls require independent verification.
 
-## Independent audit
+## Final holdout and release status
 
-The submitted 80 clips were reused for decoder selection. A second manifest was frozen before comparing tiny and base on development clips. See the audit for exact held-out results, automatic versus hinted recognition, synthetic task checks and dependency blockers. Archived UI metrics show the original 80-clip run. [Independent engineering audit](docs/INDEPENDENT_AUDIT.md) · [Speech error analysis](docs/ASR_ERROR_ANALYSIS.md) · [Dependency security](docs/DEPENDENCY_SECURITY.md)
+Tiny INT8 with automatic language selection processed all 28 reserved human recordings. The earlier four inspected clips remain identified separately.
+
+| Language | Reserved clips | Reserved WER | Reserved CER |
+|---|---:|---:|---:|
+| English | 7 | 17.24% | 8.60% |
+| Hindi | 7 | 109.58% | 115.84% |
+| Marathi | 7 | 344.44% | 197.90% |
+| Tamil | 7 | 217.19% | 109.10% |
+| **Pooled** | **28** | **166.24%** | **111.99%** |
+
+The four earlier clips scored 88.79% WER and 88.19% CER. Across all 32, WER was 155.01% and CER was 108.63%. The reserved run measured 10.74 s median and 17.82 s p95 inference, 0.833 median real-time factor and 289,616 KiB peak process RSS. Explicit spoken-language selection is recommended when known based on the earlier development comparison. The reserved run used automatic language selection exclusively. All four languages are model-supported and evaluated. English yielded useful transcripts on individual clips. Indic output still requires close manual review.
+
+The final frozen npm scan reports zero advisories. Hosted deployment remains disabled, and publication requires exact-candidate approval. [Final validation](docs/FINAL_VALIDATION.md) · [ASR error analysis](docs/ASR_ERROR_ANALYSIS.md) · [Dependency security](docs/DEPENDENCY_SECURITY.md)
 
 ## Technical documentation
 
@@ -90,4 +102,6 @@ The submitted 80 clips were reused for decoder selection. A second manifest was 
 | Rehearse the project | [Demo](docs/DEMO_GUIDE.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [40 interview questions](docs/INTERVIEW_PREPARATION.md) |
 | Publication decision | [Limitations](docs/KNOWN_LIMITATIONS.md) · [Release readiness](docs/RELEASE_READINESS.md) · [AI assistance](docs/AI_ASSISTANCE.md) |
 
-The results use Google FLEURS under CC BY 4.0 and Systran's MIT-licensed conversion of OpenAI Whisper tiny. The original BharatVoice logo is inherited; rights confirmation is a publication gate. No new project software license has been assigned.
+The results use Google FLEURS under CC BY 4.0 and Systran's MIT-licensed conversion of OpenAI Whisper tiny. The repository owner confirmed redistribution rights for inherited branding and template material. Corpus audio and model weights are acquired separately. Software licensing remains unassigned. [Publication rights](docs/PUBLICATION_RIGHTS.md)
+
+[Final mobile confirmation screenshot](docs/release-screenshots/confirmed-simulation.png)

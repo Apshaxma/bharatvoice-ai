@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@auth/core": "0.41.3",
     "@convex-dev/auth": "0.0.95",
     "@hookform/resolvers": "^5.9.2",
     "@jridgewell/trace-mapping": "^0.3.31",
@@ -77,6 +78,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "brace-expansion": "1.1.22",
     "convex-test": "0.0.54",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",

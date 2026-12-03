@@ -10,3 +10,5 @@
 - Existing artwork and repository source lack a verified redistribution grant. Public availability alone does not establish publication rights. No project software license was assigned.
 
 The independent audit supersedes earlier dependency counts. See [dependency findings](DEPENDENCY_SECURITY.md). Hosted publication remains blocked. The local browser discards pending recognition when leaving the Assistant. A running worker can still finish under its deadline.
+
+The final npm scan and held-out results are recorded in [final validation](FINAL_VALIDATION.md). The inherited rights confirmation is in [publication rights](PUBLICATION_RIGHTS.md).

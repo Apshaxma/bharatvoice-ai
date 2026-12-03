@@ -102,7 +102,7 @@ export default function AssistantTab() {
   }
 
   const listeningRef = useRef<ListeningSession | null>(null);
-  const listeningStartedAtRef = useRef<number | null>(null);
+  const draftSpeechLatency = useRef<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const processingRef = useRef(false);
 
@@ -213,23 +213,28 @@ export default function AssistantTab() {
   };
 
   const handleSend = () => {
+    if (isRecording || processingRef.current || !input.trim()) return;
     const text = input;
+    const latency = draftSpeechLatency.current;
+    draftSpeechLatency.current = null;
     setInput("");
-    void sendTurn(text, "text");
+    void sendTurn(text, latency === null ? "text" : "voice",
+      latency === null ? undefined : { sttLatencyMs: latency });
+
   };
 
   // ------------------------------------------------------------------
-  // Voice recording → upload → STT → agent
+  // Browser recognition → editable draft → explicit submission
   // ------------------------------------------------------------------
   const toggleRecording = async () => {
     if (isRecording) {
       stopSpeaking();
       // Stop whichever capture mode is active. For live recognition, stop()
-      // delivers the best transcript so far via onFinal → sendTurn.
+      // delivers the best transcript so far to the draft.
       if (listeningRef.current) {
         const session = listeningRef.current;
         listeningRef.current = null;
-        listeningStartedAtRef.current = null;
+        draftSpeechLatency.current = null;
         setIsRecording(false);
         session.stop();
         return;
@@ -248,7 +253,7 @@ export default function AssistantTab() {
             onInterim: (text) => setInput(text),
             onFinal: (text) => {
               listeningRef.current = null;
-              listeningStartedAtRef.current = null;
+              draftSpeechLatency.current = null;
               setIsRecording(false);
               if (!text) {
                 setInput("");
@@ -256,19 +261,17 @@ export default function AssistantTab() {
                 return;
               }
               setInput(text);
-              void sendTurn(text, "voice", {
-                sttLatencyMs: Date.now() - startedAt,
-              });
+              draftSpeechLatency.current = Date.now() - startedAt;
             },
             onError: (message) => {
               listeningRef.current = null;
-              listeningStartedAtRef.current = null;
+              draftSpeechLatency.current = null;
               setIsRecording(false);
               toast.error(message);
             },
           });
           listeningRef.current = session;
-          listeningStartedAtRef.current = startedAt;
+          draftSpeechLatency.current = null;
           setIsRecording(true);
           setInput("");
           setStage("transcribing");
@@ -464,7 +467,7 @@ export default function AssistantTab() {
           <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Mic className="size-3" />
             {isRecording
-              ? "Listening — tap the square to stop and send."
+              ? "Listening — tap the square to stop and review."
               : "Browser recognition may send audio to your browser vendor. Sent text is stored in Convex."}
           </p>
         </div>

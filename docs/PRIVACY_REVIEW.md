@@ -7,3 +7,5 @@ The optional hosted workspace uses Convex to retain conversation text and tool m
 The cloud upload and transcription compatibility endpoints reject requests before touching storage. Existing deployed objects and records were not inspected or erased. Hosted deletion cascades through messages, runs and approvals associated with a conversation. Operator policies still need to cover historical orphaned objects, backups and legacy records. Optional monitoring emits coarse exception categories; the local entry does not mount platform instrumentation.
 
 The independent audit supersedes earlier dependency counts. See [dependency findings](DEPENDENCY_SECURITY.md). Hosted publication remains blocked. The local browser discards pending recognition when leaving the Assistant. A running worker can still finish under its deadline.
+
+The release validation also keeps the optional browser-recognition transcript in an editable draft until explicit submission. [Final validation](FINAL_VALIDATION.md)

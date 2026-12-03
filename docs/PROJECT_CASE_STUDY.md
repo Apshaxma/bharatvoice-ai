@@ -7,3 +7,5 @@ One checkpoint and two decoder settings kept the experiment small enough for a l
 The deployment change addresses a separate operational risk. Verification has no deployment credential and the manually dispatched workflow checks for approval rules. A local Convex simulator made ownership and duplicate-consumption checks possible without cloud access. The result is an inspectable engineering prototype with measured failure modes.
 
 The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
+
+The final reserved run and its limits are summarized in [final validation](FINAL_VALIDATION.md).

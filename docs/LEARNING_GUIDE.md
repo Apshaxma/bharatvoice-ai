@@ -20,3 +20,5 @@
 | Privacy and reproducibility | Audio, reference text and telemetry have different retention paths. A hash identifies bytes, while a license grants rights. | Trace a recorded utterance from browser to process exit. Verify one file against its result manifest. | What cannot a checksum tell you about consent? |
 
 The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
+
+Use the [completed reserved run](FINAL_VALIDATION.md) to explain why the first four clips and the all-32 aggregate give different estimates.

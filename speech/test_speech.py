@@ -65,3 +65,46 @@ def test_quiet_audio_is_preserved_and_gain_is_bounded():
     assert len(samples) == 16000
     assert 0.01 < np.sqrt(np.mean(samples**2)) < 0.021
     assert np.max(np.abs(samples)) < 0.98
+
+
+def test_decoded_duration_limit():
+    source = wav(np.sin(np.arange(16000 * 61) / 8) * 3000, 16000)
+    with pytest.raises(ValueError, match="duration"):
+        decode(source, "audio/wav")
+
+
+def test_http_rejects_foreign_origin_bad_host_size_and_busy_slot():
+    from contextlib import closing
+    from http.client import HTTPConnection
+    from http.server import ThreadingHTTPServer
+    from threading import Thread
+
+    from server import ORIGIN, SLOT, Handler
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+
+        def request(method, *, host="127.0.0.1:8765", origin=ORIGIN, size="1"):
+            with closing(
+                HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            ) as connection:
+                connection.request(
+                    method,
+                    "/transcribe",
+                    headers={"Host": host, "Origin": origin, "Content-Length": size},
+                )
+                response = connection.getresponse()
+                response.read()
+                return response.status
+
+        try:
+            assert request("OPTIONS") == 200
+            assert request("OPTIONS", origin="https://example.invalid") == 403
+            assert request("OPTIONS", host="example.invalid") == 403
+            assert request("POST", size="8000001") == 413
+            with SLOT:
+                assert request("POST") == 429
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)

@@ -1,11 +1,7 @@
 # Release decision
 
-Approve a local, supervised portfolio demonstration with transcript review. Hold public deployment. Before release, verify inherited asset rights, provision protected environment reviewers and scoped credentials, test cloud auth and quotas on an approved staging environment, establish retention for legacy storage, and run hosted CI. Speech acceptance requires separately specified accuracy criteria, independent speakers and real microphone testing. See EVALUATION_REPORT.md for measured baseline quality.
+Recommend a supervised local portfolio demonstration using editable transcripts and explicit route confirmation. Keep hosted deployment disabled. The release candidate patches the seven prior high and critical npm findings. Live hosted authentication, production environments, and hosted CI still need independent verification. Push, merge and public deployment require exact-candidate approval.
 
-The local adapter needs no Convex deployment. The installed Convex CLI and source support anonymous/local deployments, but the complete application including auth and model services was not proven credential-free using Convex alone. The demonstrated credential-free path is the local adapter.
+The repository owner confirmed rights to the inherited branding, templates and any inherited assignment material. No software license was assigned. Exclude historical generated frontend bundles from packaged release assets, retain upstream notices and keep datasets and weights as separate downloads. See [rights inventory](PUBLICATION_RIGHTS.md).
 
-The final Bun registry scan still reports 2 critical and 15 high dependency advisories after compatible updates. Resolve or document applicability of each relevant advisory before public release.
-
-The independent audit supersedes earlier dependency counts. See [dependency findings](DEPENDENCY_SECURITY.md). Hosted publication remains blocked. The local browser discards pending recognition when leaving the Assistant. A running worker can still finish under its deadline.
-
-Recommendation after independent audit is a supervised local engineering demonstration with editable transcripts and explicit route confirmation. Holdout errors remain severe. Use the README's portfolio framing and the measured results, with no streaming or reliable multilingual accuracy claim.
+The speech results justify presenting recognition as an experiment and pointing out severe Indic transcription errors. Use the five-minute guide and the model, data and evaluation cards. Physical microphone operation, speech playback acoustics and Hindi-English code-switching remain unverified.

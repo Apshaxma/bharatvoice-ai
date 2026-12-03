@@ -26,3 +26,5 @@ Use the five-minute walkthrough in DEMO_GUIDE.md. Answer each question first fro
 | 20. How would you measure acoustic barge-in? | 40. What additional evidence would change the release decision? |
 
 The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
+
+45. How do you report a 32-clip result when four clips were inspected before the reserved 28?

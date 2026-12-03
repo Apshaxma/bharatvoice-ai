@@ -11,3 +11,5 @@ The four-clip noise diagnostic peaked at 287,096 KiB resident memory on the test
 The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
 
 The audit compared the MIT-labelled Systran base conversion at ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66, with 147,882,941 bytes in four acquired artifacts. Checksums are in speech/model-base.sha256. Base is an evaluation-only alternative. Tiny remained the interactive checkpoint under the audit RTF ceiling.
+
+The [final release validation](FINAL_VALIDATION.md) completes all 28 reserved recordings and distinguishes them from the four earlier inspected clips.

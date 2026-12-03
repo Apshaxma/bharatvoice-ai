@@ -1,25 +1,11 @@
-name: Deploy Convex
+name: Hosted deployment status
 on: workflow_dispatch
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    environment: production
+  blocked:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Require a protected production environment
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Report release hold
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/environments/production" |
-            jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0 and .prevent_self_review == true)'
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.3
-      - run: bun install --frozen-lockfile
-      - run: bun run lint && bun run build && bun test
-      - run: bunx --no-install convex deploy --yes
-        env:
-          CONVEX_DEPLOY_KEY: ${{ secrets.PRODUCTION_CONVEX_DEPLOY_KEY }}
+          echo "::error::Hosted deployment remains disabled pending independent security and production configuration review."
+          exit 1

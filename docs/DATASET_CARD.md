@@ -7,3 +7,5 @@ The corpus contains human read speech. Take the first 20 WAV members from each p
 Mozilla Common Voice and AI4Bharat were alternatives. Neither supplied inputs to this cycle. We did not establish the rights and paired Hindi-English references for a separate spontaneous code-switching subset. The four monolingual partitions do not measure code-switching. [Common Voice catalogue](https://commonvoice.mozilla.org/lss/datasets) · [AI4Bharat](https://ai4bharat.iitm.ac.in/)
 
 The [independent audit](INDEPENDENT_AUDIT.md) documents the held-out manifest, waveform diagnosis and decoder model comparison. The original 80 recordings were used for model selection.
+
+The [final release validation](FINAL_VALIDATION.md) completes all 28 reserved recordings and distinguishes them from the four earlier inspected clips.
